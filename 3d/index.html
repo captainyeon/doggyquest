@@ -587,7 +587,7 @@ function netHost(){netStop();const g=NET.gen,hid='lickquest3d-'+NET.code;netStat
  pr.on('open',id=>{if(g!==NET.gen)return;NET.host=true;NET.myId=id;netStatus('online')});
  pr.on('connection',c=>{c.on('open',()=>{NET.conns.set(c.peer,c);NET.seen[c.peer]=T});c.on('data',d=>{if(d&&d.t==='s'&&d.p&&typeof d.p==='object'){NET.states[c.peer]=d.p;NET.seen[c.peer]=T}});
   const gone=()=>{NET.conns.delete(c.peer);delete NET.states[c.peer]};c.on('close',gone);c.on('error',gone)});
- pr.on('error',e=>{if(g!==NET.gen)return;if(e.type==='unavailable-id')netJoin();else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){netStatus('offline, retrying...');netRetry(5000)}else if(!NET.host){netStatus('error ('+e.type+'), retrying...');netRetry(4000)}});
+ pr.on('error',e=>{if(g!==NET.gen)return;if(e.type==='browser-incompatible'){netStop();netStatus('off here. Play at captainyeon.github.io/doggyquest');return}if(e.type==='unavailable-id')netJoin();else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){netStatus('offline, retrying...');netRetry(5000)}else if(!NET.host){netStatus('error ('+e.type+'), retrying...');netRetry(4000)}});
  pr.on('disconnected',()=>{if(g===NET.gen&&NET.host)try{pr.reconnect()}catch(e){}})}
 function netJoin(){netStop();const g=NET.gen,hid='lickquest3d-'+NET.code;let pr;try{pr=new Peer(PEERCFG)}catch(e){netStatus('offline');return}NET.peer=pr;
  pr.on('open',id=>{if(g!==NET.gen)return;NET.myId=id;const c=pr.connect(hid,{serialization:'json'});NET.hostConn=c;
