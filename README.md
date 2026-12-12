@@ -10,8 +10,11 @@ WASD move · drag to look · Shift run · Space jump · E lick · R bite · B ba
 
 Forms: Dog → Fox → Coyote → Cerberus → Werewolf (final). Chaos ranks evolve you.
 
+## Play online
+https://captainyeon.github.io/doggyquest/
+
 ## Multiplayer
-Multiplayer uses the Claude artifact `room` capability, so it only works when the game is opened as a Claude artifact. Run locally, it plays solo.
+Peer-to-peer rooms through PeerJS (bundled as `3d/peerjs.min.js`, using the free PeerJS cloud server for matchmaking). Everyone who types the same room code on the start screen plays in the same world. You can also share a link like `https://captainyeon.github.io/doggyquest/3d/?room=mycode`.
 
 ## Roadmap
 - Unity port (C#) with rigged dog models for higher-end graphics.

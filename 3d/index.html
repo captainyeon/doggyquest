@@ -56,7 +56,7 @@ kbd{font:inherit;font-weight:700;background:#e3eef6;border-radius:6px;padding:0 
 <div class="hud">
  <h1>Lick Quest 3D</h1>
  <div class="hp">Health<div class="bar"><i id="hpb" style="width:100%"></i></div><span id="hpv">100</span></div>
- <div class="chip" id="players">Multiplayer: connecting...</div><div class="chip">Licks <b id="licks">0</b></div><div class="chip">Score <b id="pts">0</b></div><div class="chip" id="formc">Dog</div>
+ <div class="chip" id="players">Multiplayer</div><div class="chip">Licks <b id="licks">0</b></div><div class="chip">Score <b id="pts">0</b></div><div class="chip" id="formc">Dog</div>
  <div class="chaos"><div class="ct">Chaos <b id="chaos">0</b> <span id="rank">Good boy</span> <em id="combo"></em></div><div class="bar"><i id="chb"></i></div></div>
  <div class="right"><button id="music">Music on</button><button id="voice">Voice on</button><button id="cheat">Cheats</button></div>
 </div>
@@ -67,11 +67,13 @@ kbd{font:inherit;font-weight:700;background:#e3eef6;border-radius:6px;padding:0 
 <div class="pad"><button id="bRun">Run</button><button id="bBark">Bark</button><button id="bBite">Bite</button><button id="bSteal">Steal</button><button id="bPoop">Poop</button><button id="bJump">Jump</button><button id="bEmote">Emote</button><button id="bAct">Lick</button></div>
 <div class="ov" id="start"><div class="card">
  <h2>Lick Quest 3D</h2>
- <p>Lick the people who love it (pink heart). Steer clear of the haters (red cross). Lick or eat to stay healthy. Type <kbd>/</kbd> for cheats like /ggs and /awoo. Share this page with a friend and you'll see each other in the same world.</p>
+ <p>Lick the people who love it (pink heart). Steer clear of the haters (red cross). Lick or eat to stay healthy. Type <kbd>/</kbd> for cheats like /ggs and /awoo. To play with a friend, both of you type the same room code.</p>
  <label for="name"><b>Dog's name</b></label><input type="text" id="name" maxlength="14" value="Biscuit">
+ <label for="roomc"><b>Room code</b> <span style="color:#4a5d75;font-weight:500">(friends with the same code play together)</span></label><input type="text" id="roomc" maxlength="24" value="lobby">
  <button class="go" id="go">Start</button>
 </div></div>
 <script src="three.min.js"></script>
+<script src="peerjs.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -384,7 +386,7 @@ const Q=[
 const qd=Q.map(()=>false);
 function checkQ(){let ch=0;Q.forEach((q,i)=>{if(!qd[i]&&q.f()){qd[i]=true;ch=1;S.pts+=40;sfx.chime();toast('Quest done: '+q.t+'!')}});$('ql').innerHTML=Q.map((q,i)=>`<li class="${qd[i]?'d':''}">${qd[i]?'✓':'○'} ${q.t}</li>`).join('')}
 let started=false;
-$('go').addEventListener('click',()=>{au();dog.name=($('name').value.trim()||'Biscuit').slice(0,14);$('start').hidden=true;started=true;toast('Find your human and give them a big lick!');checkQ()});
+$('go').addEventListener('click',()=>{au();dog.name=($('name').value.trim()||'Biscuit').slice(0,14);$('start').hidden=true;started=true;netStart($('roomc').value);toast('Find your human and give them a big lick!');checkQ()});
 $('voice').addEventListener('click',()=>{voiceOn=!voiceOn;$('voice').textContent=voiceOn?'Voice on':'Voice off';if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}});
 $('music').addEventListener('click',()=>{musicOn=!musicOn;$('music').textContent=musicOn?'Music on':'Music off'});
 
@@ -568,26 +570,49 @@ function eatPerson(p){removePerson(p);S.eaten++;dog.grow=Math.min(3,dog.grow+.1)
  float(dog.x,2*SZ()+2,dog.z,'GULP!','#ff6a3c');chaos(50,'Ate '+p.n.split(' ')[0]+'!');if(S.eaten%3===0)toast('Cerberus grows! Size x'+dog.grow.toFixed(1)+'. More humans keep coming.')}
 
 
-// ---------- multiplayer (shared open world via room presence) ----------
-let room=null;const peers=new Map();let presT=0,myBark=0;
-(async()=>{try{if(!window.claude||!claude.use){roomErr='not available';setPlayers();return}room=await claude.use('room');if(!room){roomErr='not available';setPlayers();return}
- room.onPeers(ch=>{const seen=new Set();let others=0,mine=0;for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;if(p.isMe)mine++;else others++;const q=p.presence||{};if(typeof q.x!=='number'||typeof q.z!=='number')continue;seen.add(p.peer);
-  let o=peers.get(p.peer);const fm=Number.isInteger(q.fm)?clamp(q.fm,0,4):0;
-  if(!o){o={x:q.x,z:q.z,y:0,ry:0,anim:0,fm:-1};const el=document.createElement('div');el.className='lb';$('labels').appendChild(el);o.el=el;peers.set(p.peer,o)}
+// ---------- multiplayer: peer-to-peer rooms (PeerJS). Anyone who opens the game with the same room code plays together ----------
+const peers=new Map();let presT=0,myBark=0;
+const NET={peer:null,host:false,conns:new Map(),states:{},seen:{},world:{},hostConn:null,status:'off',code:'',myId:'',gen:0};
+const qs=new URLSearchParams(location.search);
+const PEERCFG=qs.get('peerhost')?{host:qs.get('peerhost'),port:+qs.get('peerport')||9000,path:qs.get('peerpath')||'/',secure:false,debug:+qs.get('peerdebug')||0}:{debug:0};
+function roomCode(v){return String(v||'lobby').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24)||'lobby'}
+function netStatus(s){NET.status=s;setPlayers()}
+function setPlayers(){const el=$('players'),n=peers.size,c=NET.code;if(!c){el.textContent='Multiplayer: starts when you press Start';return}
+ if(NET.status==='online')el.textContent=n?'Room "'+c+'": '+(n+1)+' players':'Room "'+c+'": just you (waiting for friends)';
+ else el.textContent='Room "'+c+'": '+NET.status}
+function netStop(){NET.gen++;try{NET.peer&&NET.peer.destroy()}catch(e){}NET.peer=null;NET.host=false;NET.conns.clear();NET.states={};NET.world={};NET.hostConn=null}
+function netStart(code){NET.code=roomCode(code);if(!window.Peer){netStatus('offline (could not load)');return}netHost()}
+function netRetry(ms){const g=NET.gen;setTimeout(()=>{if(g===NET.gen)netHost()},ms)}
+function netHost(){netStop();const g=NET.gen,hid='lickquest3d-'+NET.code;netStatus('connecting...');let pr;try{pr=new Peer(hid,PEERCFG)}catch(e){netStatus('offline');return}NET.peer=pr;
+ pr.on('open',id=>{if(g!==NET.gen)return;NET.host=true;NET.myId=id;netStatus('online')});
+ pr.on('connection',c=>{c.on('open',()=>{NET.conns.set(c.peer,c);NET.seen[c.peer]=T});c.on('data',d=>{if(d&&d.t==='s'&&d.p&&typeof d.p==='object'){NET.states[c.peer]=d.p;NET.seen[c.peer]=T}});
+  const gone=()=>{NET.conns.delete(c.peer);delete NET.states[c.peer]};c.on('close',gone);c.on('error',gone)});
+ pr.on('error',e=>{if(g!==NET.gen)return;if(e.type==='unavailable-id')netJoin();else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){netStatus('offline, retrying...');netRetry(5000)}else if(!NET.host){netStatus('error ('+e.type+'), retrying...');netRetry(4000)}});
+ pr.on('disconnected',()=>{if(g===NET.gen&&NET.host)try{pr.reconnect()}catch(e){}})}
+function netJoin(){netStop();const g=NET.gen,hid='lickquest3d-'+NET.code;let pr;try{pr=new Peer(PEERCFG)}catch(e){netStatus('offline');return}NET.peer=pr;
+ pr.on('open',id=>{if(g!==NET.gen)return;NET.myId=id;const c=pr.connect(hid,{serialization:'json'});NET.hostConn=c;
+  c.on('open',()=>{if(g===NET.gen)netStatus('online')});c.on('data',d=>{if(d&&d.t==='w'&&d.w&&typeof d.w==='object')NET.world=d.w});
+  c.on('close',()=>{if(g!==NET.gen)return;netStatus('host left, reconnecting...');netRetry(400+Math.random()*1600)})});
+ pr.on('error',e=>{if(g!==NET.gen)return;if(e.type==='peer-unavailable'){netRetry(800+Math.random()*1500)}else{netStatus('error ('+e.type+'), retrying...');netRetry(3000+Math.random()*2000)}})}
+function myState(){return {x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos}}
+function netTick(){if(NET.status!=='online'||!NET.peer)return;const me=myState();
+ if(NET.host){for(const k in NET.seen)if(T-NET.seen[k]>8&&NET.states[k]){delete NET.states[k]}const w={[NET.myId]:me,...NET.states};for(const c of NET.conns.values())try{c.open&&c.send({t:'w',w})}catch(e){}applyPeers(NET.states)}
+ else{const c=NET.hostConn;try{c&&c.open&&c.send({t:'s',p:me})}catch(e){}const w={...NET.world};delete w[NET.myId];applyPeers(w)}}
+function applyPeers(map){const seen=new Set();for(const id in map){const q=map[id];if(!q||typeof q.x!=='number'||typeof q.z!=='number')continue;if(seen.size>=16)break;seen.add(id);
+  let o=peers.get(id);const fm=Number.isInteger(q.fm)?clamp(q.fm,0,4):0;
+  if(!o){o={x:q.x,z:q.z,y:0,ry:0,anim:0,fm:-1};const el=document.createElement('div');el.className='lb';$('labels').appendChild(el);o.el=el;peers.set(id,o)}
   if(o.fm!==fm){if(o.m)scene.remove(o.m.root);o.fm=fm;o.m=makeDog(fm);addFur(o.m.root,3);scene.add(o.m.root)}
-  o.tx=clamp(q.x,-BX,BX);o.tz=clamp(q.z,-BZ,BZ);o.ty=clamp(+q.y||0,0,60);o.tr=+q.r||0;o.st=String(q.s||'idle');o.gr=clamp(+q.g||1,1,3);o.name=String(q.n||'Friend').slice(0,14);o.em=q.em||null;o.ch=+q.c||0;
+  o.tx=clamp(+q.x,-BX,BX);o.tz=clamp(+q.z,-BZ,BZ);o.ty=clamp(+q.y||0,0,60);o.tr=+q.r||0;o.st=String(q.s||'idle').slice(0,10);o.gr=clamp(+q.g||1,1,3);o.name=String(q.n||'Friend').slice(0,14);o.em=q.em?String(q.em).slice(0,8):null;o.ch=+q.c||0;
   if(q.bk!==o.bk){if(o.bk!==undefined){float(o.x,3*FORMS[o.fm].size+1,o.z,FORMS[o.fm].howl?'AWOOO!':'Woof!')}o.bk=q.bk}}
-  for(const [k,o] of [...peers])if(!seen.has(k)){if(o.m)scene.remove(o.m.root);o.el.remove();peers.delete(k)}
-  roomN=others+mine;setPlayers()},e=>{roomErr=e&&e.code||'error';setPlayers()});room.onConnection(c=>{roomConn=c;setPlayers()},()=>{});
- setPlayers()}catch(e){roomErr='error';setPlayers()}})();
-let roomN=0,roomConn=false,roomErr=null;setTimeout(()=>{if(!room&&!roomErr){roomErr='not available';setPlayers()}},20000);
-function setPlayers(){const el=$('players');if(!room){el.textContent=roomErr?'Multiplayer: off ('+roomErr+')':'Multiplayer: connecting...';return}if(roomErr){el.textContent='Multiplayer: off ('+roomErr+')';return}if(!roomConn){el.textContent='Multiplayer: connecting...';return}el.textContent=roomN?'Players here: '+(roomN+1):'Players here: just you (online)'}
+ let ch=false;for(const [k,o] of [...peers])if(!seen.has(k)){if(o.m)scene.remove(o.m.root);o.el.remove();peers.delete(k);ch=true}
+ if(ch||peers.size!==NET._n){NET._n=peers.size;setPlayers()}}
+window.__NET=NET;setPlayers();if(qs.get('room'))$('roomc').value=roomCode(qs.get('room'));
 function updPeers(dt){for(const o of peers.values()){if(!o.m)continue;const dx=o.tx-o.x,dz=o.tz-o.z,m=Math.hypot(dx,dz);if(m>60){o.x=o.tx;o.z=o.tz}else{o.x+=dx*Math.min(1,dt*10);o.z+=dz*Math.min(1,dt*10)}o.y+=(o.ty-o.y)*Math.min(1,dt*12);
  let dr=o.tr-o.ry;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;o.ry+=dr*Math.min(1,dt*10);
  const mv=m>.05||o.st==='walk';if(mv)o.anim+=dt*12;const sw=mv?Math.sin(o.anim):0;const r=o.m.root;r.position.set(o.x,o.y,o.z);r.rotation.y=o.ry;if(o.fm===CF)r.scale.setScalar(FORMS[CF].size*o.gr);
  if(o.m.were){o.m.legs[0].rotation.x=sw*.8;o.m.legs[1].rotation.x=-sw*.8;o.m.arms[0].rotation.x=-.2-sw*.9;o.m.arms[1].rotation.x=-.2+sw*.9;if(o.em){o.m.arms[0].rotation.z=-2.4;o.m.arms[1].rotation.z=2.4}else{o.m.arms[0].rotation.z=-.25;o.m.arms[1].rotation.z=.25}}
  else{o.m.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?sw:-sw)*.7);o.m.tail.rotation.y=Math.sin(T*14)*.5;o.m.g.rotation.x=o.st==='lick'?-.4:o.st==='poop'?.35:0}}
- presT-=dt;if(room&&presT<=0){presT=.08;room.presence({x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos}).catch(()=>{})}}
+ presT-=dt;if(presT<=0){presT=.1;netTick()}}
 // ---------- minimap ----------
 const mini=$('mini'),mx=mini.getContext('2d');let miniT=0;
 function drawMini(dt){miniT-=dt;if(miniT>0)return;miniT=.2;const w=mini.width,h=mini.height,k=Math.min(w/(BX*2),h/(BZ*2)),X=x=>w/2+x*k,Z=z=>h/2+z*k;
