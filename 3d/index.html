@@ -56,7 +56,7 @@ kbd{font:inherit;font-weight:700;background:#e3eef6;border-radius:6px;padding:0 
 <div class="hud">
  <h1>Lick Quest 3D</h1>
  <div class="hp">Health<div class="bar"><i id="hpb" style="width:100%"></i></div><span id="hpv">100</span></div>
- <div class="chip" id="players">Solo</div><div class="chip">Licks <b id="licks">0</b></div><div class="chip">Score <b id="pts">0</b></div><div class="chip" id="formc">Dog</div>
+ <div class="chip" id="players">Multiplayer: connecting...</div><div class="chip">Licks <b id="licks">0</b></div><div class="chip">Score <b id="pts">0</b></div><div class="chip" id="formc">Dog</div>
  <div class="chaos"><div class="ct">Chaos <b id="chaos">0</b> <span id="rank">Good boy</span> <em id="combo"></em></div><div class="bar"><i id="chb"></i></div></div>
  <div class="right"><button id="music">Music on</button><button id="voice">Voice on</button><button id="cheat">Cheats</button></div>
 </div>
@@ -570,22 +570,24 @@ function eatPerson(p){removePerson(p);S.eaten++;dog.grow=Math.min(3,dog.grow+.1)
 
 // ---------- multiplayer (shared open world via room presence) ----------
 let room=null;const peers=new Map();let presT=0,myBark=0;
-(async()=>{try{if(!window.claude||!claude.use)return;room=await claude.use('room');if(!room)return;
- room.onPeers(ch=>{const seen=new Set();for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;const q=p.presence||{};if(typeof q.x!=='number'||typeof q.z!=='number')continue;seen.add(p.peer);
+(async()=>{try{if(!window.claude||!claude.use){roomErr='not available';setPlayers();return}room=await claude.use('room');if(!room){roomErr='not available';setPlayers();return}
+ room.onPeers(ch=>{const seen=new Set();let others=0,mine=0;for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;if(p.isMe)mine++;else others++;const q=p.presence||{};if(typeof q.x!=='number'||typeof q.z!=='number')continue;seen.add(p.peer);
   let o=peers.get(p.peer);const fm=Number.isInteger(q.fm)?clamp(q.fm,0,4):0;
   if(!o){o={x:q.x,z:q.z,y:0,ry:0,anim:0,fm:-1};const el=document.createElement('div');el.className='lb';$('labels').appendChild(el);o.el=el;peers.set(p.peer,o)}
   if(o.fm!==fm){if(o.m)scene.remove(o.m.root);o.fm=fm;o.m=makeDog(fm);addFur(o.m.root,3);scene.add(o.m.root)}
   o.tx=clamp(q.x,-BX,BX);o.tz=clamp(q.z,-BZ,BZ);o.ty=clamp(+q.y||0,0,60);o.tr=+q.r||0;o.st=String(q.s||'idle');o.gr=clamp(+q.g||1,1,3);o.name=String(q.n||'Friend').slice(0,14);o.em=q.em||null;o.ch=+q.c||0;
   if(q.bk!==o.bk){if(o.bk!==undefined){float(o.x,3*FORMS[o.fm].size+1,o.z,FORMS[o.fm].howl?'AWOOO!':'Woof!')}o.bk=q.bk}}
   for(const [k,o] of [...peers])if(!seen.has(k)){if(o.m)scene.remove(o.m.root);o.el.remove();peers.delete(k)}
-  $('players').textContent=peers.size?'Players here: '+(peers.size+1):'Players here: just you'},()=>{});
- $('players').textContent='Players here: just you'}catch(e){}})();
+  roomN=others+mine;setPlayers()},e=>{roomErr=e&&e.code||'error';setPlayers()});room.onConnection(c=>{roomConn=c;setPlayers()},()=>{});
+ setPlayers()}catch(e){roomErr='error';setPlayers()}})();
+let roomN=0,roomConn=false,roomErr=null;setTimeout(()=>{if(!room&&!roomErr){roomErr='not available';setPlayers()}},20000);
+function setPlayers(){const el=$('players');if(!room){el.textContent=roomErr?'Multiplayer: off ('+roomErr+')':'Multiplayer: connecting...';return}if(roomErr){el.textContent='Multiplayer: off ('+roomErr+')';return}if(!roomConn){el.textContent='Multiplayer: connecting...';return}el.textContent=roomN?'Players here: '+(roomN+1):'Players here: just you (online)'}
 function updPeers(dt){for(const o of peers.values()){if(!o.m)continue;const dx=o.tx-o.x,dz=o.tz-o.z,m=Math.hypot(dx,dz);if(m>60){o.x=o.tx;o.z=o.tz}else{o.x+=dx*Math.min(1,dt*10);o.z+=dz*Math.min(1,dt*10)}o.y+=(o.ty-o.y)*Math.min(1,dt*12);
  let dr=o.tr-o.ry;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;o.ry+=dr*Math.min(1,dt*10);
  const mv=m>.05||o.st==='walk';if(mv)o.anim+=dt*12;const sw=mv?Math.sin(o.anim):0;const r=o.m.root;r.position.set(o.x,o.y,o.z);r.rotation.y=o.ry;if(o.fm===CF)r.scale.setScalar(FORMS[CF].size*o.gr);
  if(o.m.were){o.m.legs[0].rotation.x=sw*.8;o.m.legs[1].rotation.x=-sw*.8;o.m.arms[0].rotation.x=-.2-sw*.9;o.m.arms[1].rotation.x=-.2+sw*.9;if(o.em){o.m.arms[0].rotation.z=-2.4;o.m.arms[1].rotation.z=2.4}else{o.m.arms[0].rotation.z=-.25;o.m.arms[1].rotation.z=.25}}
  else{o.m.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?sw:-sw)*.7);o.m.tail.rotation.y=Math.sin(T*14)*.5;o.m.g.rotation.x=o.st==='lick'?-.4:o.st==='poop'?.35:0}}
- presT-=dt;if(room&&presT<=0&&started){presT=.08;room.presence({x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos}).catch(()=>{})}}
+ presT-=dt;if(room&&presT<=0){presT=.08;room.presence({x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos}).catch(()=>{})}}
 // ---------- minimap ----------
 const mini=$('mini'),mx=mini.getContext('2d');let miniT=0;
 function drawMini(dt){miniT-=dt;if(miniT>0)return;miniT=.2;const w=mini.width,h=mini.height,k=Math.min(w/(BX*2),h/(BZ*2)),X=x=>w/2+x*k,Z=z=>h/2+z*k;
@@ -692,7 +694,7 @@ function cam(dt){const sz=SZ();scene.fog.near=90+sz*5;scene.fog.far=380+sz*14;if
  camera.position.lerp(new THREE.Vector3(cx,cy,cz),Math.min(1,dt*8));camera.lookAt(tx,ty,tz);
  const sb=Math.max(40,SZ()*8);if(sun.shadow.camera.right!==sb){Object.assign(sun.shadow.camera,{left:-sb,right:sb,top:sb,bottom:-sb,far:Math.max(160,sb*4)});sun.shadow.camera.updateProjectionMatrix()}sun.position.set(dog.x+55,45+sb,dog.z+35);sun.target.position.set(dog.x,0,dog.z)}
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started&&$('cmd').hidden)upd(dt);else if(started){T+=dt}animDog(dt);for(const p of people)if(!started)updPerson(p,0);cam(dt);GU.uC.value.set(dog.x,0,dog.z);GU.uT.value=T;sky.position.copy(camera.position);renderer.render(scene,camera);labels();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started&&$('cmd').hidden)upd(dt);else if(started){T+=dt}if(!started||!$('cmd').hidden)updPeers(dt);animDog(dt);for(const p of people)if(!started)updPerson(p,0);cam(dt);GU.uC.value.set(dog.x,0,dog.z);GU.uT.value=T;sky.position.copy(camera.position);renderer.render(scene,camera);labels();requestAnimationFrame(loop)}
 camera.position.set(dog.x,8,dog.z+12);checkQ();requestAnimationFrame(loop);
 window.__g={dog,S,people,npcs,poops,setForm,act,steal,poop,jump,emote,chaos,playDog,eatPerson,cerbLick,get tongues(){return tongues}};
 }
