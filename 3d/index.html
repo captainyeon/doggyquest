@@ -405,7 +405,8 @@ const Q=[
  {t:'Eat 5 humans as Cerberus',f:()=>S.eaten>=5},
  {t:'Hunt 5 animals (R to bite)',f:()=>ST.kills>=5},
  {t:'Get a x3 hunting combo',f:()=>ST.best>=3},
- {t:'Reach level 5',f:()=>ST.lvl>=5}];
+ {t:'Reach level 5',f:()=>ST.lvl>=5},
+ {t:'Eat poop. Why? Because you can.',f:()=>S.poopEat>0}];
 const qd=Q.map(()=>false);
 function checkQ(){let ch=0;Q.forEach((q,i)=>{if(!qd[i]&&q.f()){qd[i]=true;ch=1;S.pts+=40;sfx.chime();toast('Quest done: '+q.t+'!')}});$('ql').innerHTML=Q.map((q,i)=>`<li class="${qd[i]?'d':''}">${qd[i]?'✓':'○'} ${q.t}</li>`).join('')}
 let started=false;
@@ -451,17 +452,17 @@ let tongues=[];
 function act(){if(!started||dog.state!=='idle'&&dog.state!=='walk')return;
  if(FM().heads===3)return cerbLick();
  if(Math.hypot(dog.x-BOWL.x,dog.z-BOWL.z)<REACH(2.5)){if(!BOWL.full)return toast('Bowl is empty. Your human refills it soon.');wv('eat');busy('eat',1.6,()=>{heal(35);BOWL.full=false;bowlFill.visible=false;setTimeout(()=>{BOWL.full=true;bowlFill.visible=true},25000);toast('Yum! +35 health')});sfx.eat();return}
- const p=nearPerson(REACH(3));if(!p){const fp=nearPeer(REACH(3.5));if(fp)return friendPlay(fp[0],fp[1]);const d=nearNpc(REACH(3));if(d)return playDog(d);busy('lick',.8,null);sfx.lick();return}lick(p)}
+ const p=nearPerson(REACH(3));if(!p){const pf=nearPoop(REACH(2.2));if(pf)return eatPoop(pf);const fp=nearPeer(REACH(3.5));if(fp)return friendPlay(fp[0],fp[1]);const d=nearNpc(REACH(3));if(d)return playDog(d);busy('lick',.8,null);sfx.lick();return}lick(p)}
 function lick(p){dog.ry=Math.atan2(p.g.position.x-dog.x,p.g.position.z-dog.z);busy('lick',.8,null);sfx.lick();
  for(let i=0;i<8;i++)spawnP(p.g.position.x,3*p.s,p.g.position.z,'drop');
  if(WERE()){if(p.licked>0)return float(p.g.position.x,4,p.g.position.z,'Already slimed!');p.licked=8;p.flee=4;S.hunt++;S.licks++;S.pts+=30;heal(12);say(p,pick(['AAAAH! WEREWOLF SLOBBER!','It licked me!','Noooo, so slimy!','Why is it so friendly?!']));spawnP(p.g.position.x,3.5,p.g.position.z,'heart');float(p.g.position.x,4.2,p.g.position.z,'HUNTED! +30','#ff9fc0');chaos(6,null);wv('hunt');checkQ();return}
  if(p.react>0)return;
  p.react=1.4;
- if(p.hate||p.scared>0){S.bad++;S.pts=Math.max(0,S.pts-25);p.angry=1.5;p.hop=.5;sfx.bad();say(p,pick(HATE));for(let i=0;i<4;i++)spawnP(p.g.position.x,3.6*p.s,p.g.position.z,'stink');toast(p.n+' HATES being licked! Score -25');p.flee=2.5;chaos(8,'Unwanted lick');wv('lickHater');return}
+ if(p.hate||p.scared>0){S.bad++;S.pts=Math.max(0,S.pts-25);p.angry=1.5;p.hop=.5;sfx.bad();say(p,pick(HATE));for(let i=0;i<4;i++)spawnP(p.g.position.x,3.6*p.s,p.g.position.z,'stink');toast(p.n+' HATES being licked! Score -25');p.flee=2.5;chaos(8,'Unwanted lick',dog.x,dog.z,'lick:'+p.n);wv('lickHater');return}
  wv('lick');p.licks++;S.licks++;S.lv.add(p.n);if(p.k==='owner')S.k_owner=1;if(p.k==='jogger')S.k_jogger=1;S.pts+=p.licks===1?15:5;heal(14);say(p,pick(LOVE));p.hop=.4;for(let i=0;i<5;i++)spawnP(p.g.position.x,3.4*p.s,p.g.position.z,'heart');float(dog.x,2.5*SZ(),dog.z,p.licks===1?'First lick!':'Lick!','#ff9fc0');checkQ()}
 function bite(){if(!started||dog.state!=='idle'&&dog.state!=='walk')return;busy('bite',.5,null);sfx.chomp();const pr=nearPrey(REACH(3.2));if(pr){bitePrey(pr);return}const p=nearPerson(REACH(3));if(!p)return;
  dog.ry=Math.atan2(p.g.position.x-dog.x,p.g.position.z-dog.z);S.bites++;p.hop=.6;p.flee=3;p.react=0;for(let i=0;i<6;i++)spawnP(p.g.position.x,2,p.g.position.z,'star');say(p,pick(['OUCH!','YOWCH! Bad dog!','Hey! That hurt!']));float(p.g.position.x,3.5,p.g.position.z,'CHOMP!','#ffd23f');
- chaos(12,'Chomp');wv('bite');if(!p.hate){p.scared=40;S.pts=Math.max(0,S.pts-15);toast(p.n+' is scared of you now.')}}
+ chaos(12,'Chomp',dog.x,dog.z,'bite:'+p.n);wv('bite');if(!p.hate){p.scared=40;S.pts=Math.max(0,S.pts-15);toast(p.n+' is scared of you now.')}}
 function bark(){if(!started||dog.barkT>0)return;myBark++;dog.barkT=FM().howl?1:.35;if(FM().howl){sfx.howl();wv('bark');float(dog.x,3*SZ(),dog.z,'AWOOOO!')}else{sfx.bark();float(dog.x,2.6,dog.z,'Woof!')}
  const scare=useAbQuiet('bark');if(scare){float(dog.x,3.2*Math.min(4,SZ()),dog.z,'SCARE BARK!','#ffd23f');shake(.2)}const bR=20*Math.max(1,SZ()*.5)*(scare?1.6*BS().barkR:1);
  for(const q of prey)if(q.st!=='dying'&&q.st!=='hidden'&&Math.hypot(q.x-dog.x,q.z-dog.z)<bR){if(q.d.hp<=2||SZ()>=2||scare&&q.d.hp<=6){q.st='flee';q.fleeT=scare?6:4;if(scare)q.hurtT=.4}else if(q.d.agg){q.st='attack'}}
@@ -493,7 +494,7 @@ const inv={};
 function renderInv(){const ks=Object.keys(inv).filter(k=>inv[k]>0);const tot=ks.reduce((a,k)=>a+inv[k][0]*0+inv[k],0);$('inv').textContent=ks.length?ks.map(k=>`${k} ×${inv[k]}`).join(' · '):'Nothing stolen yet. Press T next to someone.'}
 function steal(){if(!started||dog.state!=='idle'&&dog.state!=='walk')return;const p=nearPerson(REACH(3));if(!p)return toast('Get closer to someone to steal from them.');
  if(p.noItem>0)return float(p.g.position.x,4,p.g.position.z,'Nothing to take');
- const [n]=p.item;busy('bite',.35,null);sfx.chomp();inv[n]=(inv[n]||0)+1;p.noItem=40;S.pts+=3;renderInv();chaos(10,'Yoink');wv('steal');float(dog.x,2.5*Math.min(3,SZ()),dog.z,'+ '+n,'#ffd23f');
+ const [n]=p.item;busy('bite',.35,null);sfx.chomp();inv[n]=(inv[n]||0)+1;p.noItem=40;S.pts+=3;renderInv();chaos(10,'Yoink',dog.x,dog.z,'steal:'+p.n);wv('steal');float(dog.x,2.5*Math.min(3,SZ()),dog.z,'+ '+n,'#ffd23f');
  if(WERE()){say(p,dog.form===WF?'Take it, just stop saying rawr!':'Take it! Just take it!');p.flee=3;return}
  if(Math.random()<(p.hate?.35:.2)){say(p,pick(['THIEF!','Hey! My '+n.toLowerCase()+'!','Give that back!']));p.chase=2.4;p.stun=1.8;p.chaseItem=n;toast('Run! '+p.n+' is coming after you.');wv('chased')}
  else say(p,pick(['Huh? Where did it go?','Was that my '+n.toLowerCase()+'?','Oh well, it was old anyway.']))}
@@ -521,8 +522,8 @@ function makePoop(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);[[.45,.
 function poop(){if(!started||dog.state!=='idle'&&dog.state!=='walk')return;busy('poop',1.1,()=>{
  const s=Math.min(SZ(),14),bx=dog.x-Math.sin(dog.ry)*1.3*s,bz=dog.z-Math.cos(dog.ry)*1.3*s;tone(90,50,.25,'sawtooth',.08);
  let hit=null,hd=1.6*Math.max(1,s*.7);for(const p of people){const d=Math.hypot(p.g.position.x-bx,p.g.position.z-bz);if(d<hd){hd=d;hit=p}}
- if(hit){messy(hit,s);wv('poopOn');chaos(hit.hate?40:30,'Pooped on '+hit.n.split(' ')[0]);return}
- const g=makePoop(bx,bz,s*.9);const pp2={g,x:bx,z:bz,s,cleaner:null};poops.push(pp2);for(let i=0;i<3;i++)spawnP(bx,1.2*s,bz,'stink');float(bx,1.6*s,bz,'Plop!','#c9a06a');S.pts+=1;chaos(6,null);wv('poop');
+ if(hit){messy(hit,s);wv('poopOn');chaos(hit.hate?40:30,'Pooped on '+hit.n.split(' ')[0],dog.x,dog.z,'poopon:'+hit.n);return}
+ const g=makePoop(bx,bz,s*.9);const pp2={g,x:bx,z:bz,s,cleaner:null,id:++poopId};poops.push(pp2);for(let i=0;i<3;i++)spawnP(bx,1.2*s,bz,'stink');float(bx,1.6*s,bz,'Plop!','#c9a06a');S.pts+=1;chaos(6,null);wv('poop');
  const cl=people.filter(p=>!p.hate&&!p.cleaning&&p.flee<=0).sort((a,b)=>Math.hypot(a.g.position.x-bx,a.g.position.z-bz)-Math.hypot(b.g.position.x-bx,b.g.position.z-bz))[0];
  if(cl){cl.cleaning=pp2;pp2.cleaner=cl;say(cl,pick(['Ugh, I got it...','Really? Again?','Who taught you that?!','Cleanup on aisle grass!']))}})}
 function messy(p,s){p.mess=(p.mess||0)+1;p.flee=3;p.angry=2;p.hop=.6;p.washing=1;
@@ -544,8 +545,9 @@ function updCleaning(p,dt){// returns true when this person is busy with poop du
 
 // ---------- chaos ----------
 const EVO=[0,1,2,2,3,3,4];
-const RANKS=[[0,'Good boy'],[80,'Mischief maker'],[220,'Troublemaker'],[450,'Menace'],[800,'Public enemy'],[1300,'Pandemonium'],[2000,'God of chaos']];
-function chaos(n,label,x=dog.x,z=dog.z){if(!started)return;if(T-S.lastC<5)S.combo=Math.min(5,S.combo+1);else S.combo=1;S.lastC=T;const g=Math.round(n*S.combo);S.chaos+=g;S.pts+=g;
+const RANKS=[[0,'Good boy'],[250,'Mischief maker'],[700,'Troublemaker'],[1500,'Menace'],[2700,'Public enemy'],[4300,'Pandemonium'],[6500,'God of chaos']];
+const CHR={};// diminishing returns: repeating the same act (on the same target) pays less; one stack fades every 25s
+function chaos(n,label,x=dog.x,z=dog.z,key){if(!started)return;if(n<200){key=key||label||'misc';const r=CHR[key]||(CHR[key]={c:0,t:T});r.c=Math.max(0,r.c-(T-r.t)/25);r.t=T;n=n/(1+r.c*.7);r.c++;if(n<1)n=1}if(T-S.lastC<5)S.combo=Math.min(3,S.combo+1);else S.combo=1;S.lastC=T;const g=Math.round(n*S.combo);S.chaos+=g;S.pts+=g;
  if(label)float(x,3.2*Math.min(4,SZ())+1,z,label+' +'+g+(S.combo>1?' x'+S.combo:''),'#ff9a3c');
  let r=0;RANKS.forEach((q,i)=>{if(S.chaos>=q[0])r=i});
  if(r>S.rank){S.rank=r;wv('rank');S.health=100;S.pts+=r*50;for(let k=0;k<25;k++)spawnP(dog.x,2*Math.min(4,SZ()),dog.z,'star');sfx.chime();
@@ -620,8 +622,16 @@ function netJoin(){netStop();const g=NET.gen,hid='lickquest3d-'+NET.code;let pr;
   c.on('open',()=>{if(g===NET.gen)netStatus('online')});c.on('data',d=>{if(d&&d.t==='w'&&d.w&&typeof d.w==='object'){NET.world=d.w;if(d.tag&&typeof d.tag==='object')setTag({on:!!d.tag.on,it:typeof d.tag.it==='string'?d.tag.it:null})}});
   c.on('close',()=>{if(g!==NET.gen)return;netStatus('host left, reconnecting...');netRetry(400+Math.random()*1600)})});
  pr.on('error',e=>{if(g!==NET.gen)return;if(e.type==='peer-unavailable'){netRetry(800+Math.random()*1500)}else{netStatus('error ('+e.type+'), retrying...');netRetry(3000+Math.random()*2000)}})}
-function myState(){return {x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos,m:MY.m,i:MY.i,tr:MY.tr}}
-const MY={m:null,i:null,tr:0,mn:0,inn:0};const QUICK=['Woof!','Follow me!','Over here!','LOL'];
+function myState(){return {x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos,m:MY.m,i:MY.i,tr:MY.tr,pp:poops.slice(-6).map(c=>[c.id,+c.x.toFixed(1),+c.z.toFixed(1),+c.s.toFixed(2)])}}
+// poop snacking (cartoon gross-out humor): eat your own or a friend's poop for a tiny hunger gain and a stinky debuff
+const GAG=['*crunch* ...why did I do that?','Tastes like regret.','Hmm. Needs salt.','Ew. EW. ...again?','Chef said no.','I have made a terrible mistake.'];
+function nearPoop(r){let b=null,bd=r;for(const c of poops){const d=Math.hypot(c.x-dog.x,c.z-dog.z);if(d<bd){bd=d;b={own:1,c}}}for(const [id,o] of peers)if(o.pp)for(const [pid,c] of o.pp){if(c.gone)continue;const d=Math.hypot(c.x-dog.x,c.z-dog.z);if(d<bd){bd=d;b={own:0,c,id,pid,o}}}return b}
+function eatPoop(f){busy('eat',1.2,null);const c=f.c;dog.ry=Math.atan2(c.x-dog.x,c.z-dog.z);
+ if(f.own){scene.remove(c.g);poops.splice(poops.indexOf(c),1);if(c.cleaner)c.cleaner.cleaning=null}else{c.gone=1;scene.remove(c.g);MY.i={to:f.id,k:'eatpoop',pid:f.pid,n:++MY.inn}}
+ ST.hunger=Math.min(100,ST.hunger+5);dog.stinkT=T+12;S.poopEat=(S.poopEat||0)+1;for(let i=0;i<10;i++)spawnP(dog.x,1.5,dog.z,'stink');tone(200,90,.3,'sawtooth',.08);setTimeout(()=>tone(140,70,.25,'square',.08),300);
+ float(dog.x,2.8*Math.min(3,SZ()),dog.z,pick(GAG),'#c9a06a');toast((f.own?'You ate your own poop.':'You ate '+f.o.name+"'s poop.")+' +5 hunger, but you are STINKY for 12s (people run from you).');
+ for(const p of people)if(d2(pp(p),dog)<20&&!p.grabbed){say(p,pick(['DID THAT DOG JUST...','I am going to be sick.','NOPE. Nope nope nope.','Why are dogs like this?!']));p.flee=2.5}chaos(8,'Disgusting!');wv('eat');checkQ()}
+let poopId=0;const MY={m:null,i:null,tr:0,mn:0,inn:0};const QUICK=['Woof!','Follow me!','Over here!','LOL'];
 function voiceOrFloat(l){if(dog.form===WF)voice(l);else float(dog.x,3*Math.min(4,SZ())+2,dog.z,l,'#ffe3f1')}
 function zoomies(){if(!started||dog.state!=='idle'&&dog.state!=='walk')return;dog.zoomT=2.8;dog.zoomDir=Math.random()<.5?1:-1;tone(600,1200,.15,'square',.05);float(dog.x,3*Math.min(4,SZ())+1,dog.z,'ZOOMIES!!','#ffd23f');wv('run');chaos(3,null)}
 function flop(){if(!started||dog.state!=='idle'&&dog.state!=='walk')return;busy('flop',2.6,null);tone(300,90,.6,'sine',.08);float(dog.x,3*Math.min(4,SZ())+1,dog.z,pick(['*dramatic flop*','*sigh* Life is hard.','Leave me. Go on without me.']),'#cfd6e0');wv('hurt')}
@@ -652,8 +662,9 @@ function applyPeers(map){const seen=new Set();for(const id in map){const q=map[i
   o.tx=clamp(+q.x,-BX,BX);o.tz=clamp(+q.z,-BZ,BZ);o.ty=clamp(+q.y||0,0,60);o.tr=+q.r||0;o.st=String(q.s||'idle').slice(0,10);o.gr=clamp(+q.g||1,1,3);o.name=String(q.n||'Friend').slice(0,14);o.em=q.em?String(q.em).slice(0,8):null;o.ch=+q.c||0;
   if(q.bk!==o.bk){if(o.bk!==undefined){float(o.x,3*FORMS[o.fm].size+1,o.z,FORMS[o.fm].howl?'AWOOO!':'Woof!')}o.bk=q.bk}
   const mn=q.m&&+q.m.n||0;if(o.mn===undefined)o.mn=mn;else if(mn!==o.mn){o.mn=mn;const tx=QUICK[q.m.k|0];if(tx)float(o.x,3*Math.min(4,FORMS[o.fm].size)+2.5,o.z,o.name+': '+tx,'#bfe3ff')}
-  const inn=q.i&&+q.i.n||0;if(o.inn===undefined)o.inn=inn;else if(inn!==o.inn){o.inn=inn;if(q.i.to===NET.myId){const k=String(q.i.k);for(let j=0;j<8;j++)spawnP(dog.x,2,dog.z,'heart');if(k==='rub'){o.rubT=1.6;dog.rubT=1.6}if(k==='lick')for(let j=0;j<10;j++)spawnP(dog.x,2.2,dog.z,'drop');toast(o.name+({lick:' licked your face! Slobbery.',sniff:' gave you a polite butt sniff. Hello to you too.',play:' wants to play!',rub:' gave you an extremely awkward cheek rub!'}[k]||' said hi!'));heal(6);sfx.chime()}}}
- let ch=false;for(const [k,o] of [...peers])if(!seen.has(k)){if(o.m)scene.remove(o.m.root);o.el.remove();peers.delete(k);ch=true}
+  if(!o.pp)o.pp=new Map();const pl=Array.isArray(q.pp)?q.pp.slice(0,8):[];const keep=new Set();for(const e of pl){if(!Array.isArray(e))continue;const pid=+e[0];keep.add(pid);if(!o.pp.has(pid)){const x=clamp(+e[1]||0,-BX,BX),z=clamp(+e[2]||0,-BZ,BZ),sc=clamp(+e[3]||1,.3,14);o.pp.set(pid,{x,z,g:makePoop(x,z,sc*.9)})}}for(const [pid,c] of o.pp)if(!keep.has(pid)){scene.remove(c.g);o.pp.delete(pid)}
+  const inn=q.i&&+q.i.n||0;if(o.inn===undefined)o.inn=inn;else if(inn!==o.inn){o.inn=inn;if(q.i.to===NET.myId){const k=String(q.i.k);for(let j=0;j<8;j++)spawnP(dog.x,2,dog.z,'heart');if(k==='eatpoop'){const pid=+q.i.pid;const c=poops.find(c=>c.id===pid);if(c){scene.remove(c.g);poops.splice(poops.indexOf(c),1);if(c.cleaner)c.cleaner.cleaning=null}for(let j=0;j<6;j++)spawnP(o.x,1.5,o.z,'stink');toast(o.name+' ATE YOUR POOP. Gross. Legendary.');sfx.bad()}else{if(k==='rub'){o.rubT=1.6;dog.rubT=1.6}if(k==='lick')for(let j=0;j<10;j++)spawnP(dog.x,2.2,dog.z,'drop');toast(o.name+({lick:' licked your face! Slobbery.',sniff:' gave you a polite butt sniff. Hello to you too.',play:' wants to play!',rub:' gave you an extremely awkward cheek rub!'}[k]||' said hi!'))}heal(6);sfx.chime()}}}
+ let ch=false;for(const [k,o] of [...peers])if(!seen.has(k)){if(o.pp)for(const c of o.pp.values())scene.remove(c.g);if(o.m)scene.remove(o.m.root);o.el.remove();peers.delete(k);ch=true}
  if(ch||peers.size!==NET._n){NET._n=peers.size;setPlayers()}if(T>boardT){boardT=T+.5;renderBoard()}}
 window.__NET=NET;window.__mp={quick,tagToggle,peers,MY,friendBtn,zoomies,flop};setPlayers();if(qs.get('room'))$('roomc').value=roomCode(qs.get('room'));
 function updPeers(dt){for(const o of peers.values()){if(!o.m)continue;const dx=o.tx-o.x,dz=o.tz-o.z,m=Math.hypot(dx,dz);if(m>60){o.x=o.tx;o.z=o.tz}else{o.x+=dx*Math.min(1,dt*10);o.z+=dz*Math.min(1,dt*10)}o.y+=(o.ty-o.y)*Math.min(1,dt*12);
@@ -807,7 +818,7 @@ function upd(dt){
  dog.sprint=sprint&&dog.state==='walk';
  if(dog.form===WF){if(dog.sprint)wv('run',1);else if(dog.state==='walk')wv('walk',1);if(inPond(dog.x,dog.z))wv('swim',1);if(S.health<30)wv('hurt',1)}
  if(dog.y>0||dog.vy>0){dog.vy-=34*dt;dog.y=Math.max(0,dog.y+dog.vy*dt*Math.sqrt(Math.max(1,SZ())));if(dog.y===0)dog.vy=0}
- updWorld(dt);updPrey(dt);updAbilities(dt);updPeers(dt);drawMini(dt);
+ updWorld(dt);updPrey(dt);updAbilities(dt);if(dog.stinkT>T){if(Math.random()<.25)spawnP(dog.x+rnd(-1,1),1.2*Math.min(3,SZ()),dog.z+rnd(-1,1),'stink');for(const p of people)if(!p.grabbed&&p.flee<=0&&d2(pp(p),dog)<9){p.flee=1.5;if(p.sayT<0)say(p,pick(['What is that SMELL?!','Ugh, poop breath!','Get that dog a toothbrush!']))}}updPeers(dt);drawMini(dt);
  for(const p of people)updPerson(p,dt);updNpcs(dt);
  updTongues(dt);
  for(const q of parts){q.t-=dt;q.s.position.x+=q.vx*dt;q.s.position.y+=q.vy*dt;q.s.position.z+=q.vz*dt;if(q.g)q.vy-=9*dt;q.s.material.opacity=1;if(q.t<=0)scene.remove(q.s)}parts=parts.filter(q=>q.t>0);
