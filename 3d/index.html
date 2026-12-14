@@ -454,8 +454,8 @@ const clearKeys=()=>{for(const k in keys)keys[k]=false};
 addEventListener('keyup',e=>{const ku=e.key.toLowerCase();if(ku==='q'&&typeof swingEnd==='function')swingEnd();if((ku==='z'||ku==='t')&&WHEEL.open)wheelClose(true);if(ku==='shift'&&started&&performance.now()-shiftT<230&&typeof roll==='function')roll();keys[e.key.toLowerCase()]=false;if(CODEK[e.code])keys[CODEK[e.code]]=false;if(e.key==='Shift')keys.shift=false},true);
 addEventListener('blur',clearKeys);document.addEventListener('visibilitychange',clearKeys);document.addEventListener('selectstart',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});document.addEventListener('dragstart',e=>e.preventDefault());addEventListener('contextmenu',clearKeys);
 document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')clearKeys()});
-cv.addEventListener('pointerdown',e=>{au();cv.setPointerCapture(e.pointerId);const coarse=e.pointerType==='touch';if(coarse&&e.clientX<innerWidth/2)joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};else drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
-cv.addEventListener('pointermove',e=>{if(joy&&joy.id===e.pointerId){joy.x=e.clientX;joy.y=e.clientY}if(drag&&drag.id===e.pointerId){yaw-=(e.clientX-drag.x)*.006;pitch=clamp(pitch+(e.clientY-drag.y)*.004,.08,1.2);drag.x=e.clientX;drag.y=e.clientY}});
+cv.addEventListener('pointerdown',e=>{au();if(document.pointerLockElement===cv)return;cv.setPointerCapture(e.pointerId);const coarse=e.pointerType==='touch';if(coarse&&e.clientX<innerWidth/2)joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};else drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointermove',e=>{if(joy&&joy.id===e.pointerId){joy.x=e.clientX;joy.y=e.clientY}if(drag&&drag.id===e.pointerId){yaw-=(e.clientX-drag.x)*.006;pitch=clamp(pitch+(e.clientY-drag.y)*.004,-1.25,1.35);drag.x=e.clientX;drag.y=e.clientY}});
 const up=e=>{if(joy&&joy.id===e.pointerId)joy=null;if(drag&&drag.id===e.pointerId)drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*.01,6,30)},{passive:true});
 $('bAct').addEventListener('pointerdown',e=>{e.preventDefault();au();act()});$('bBite').addEventListener('pointerdown',e=>{e.preventDefault();au();bite()});$('bBark').addEventListener('pointerdown',e=>{e.preventDefault();au();bark()});
@@ -653,7 +653,7 @@ function netJoin(){netStop();const g=NET.gen,hid='lickquest3d-'+NET.code;let pr;
   c.on('open',()=>{if(g===NET.gen)netStatus('online')});c.on('data',d=>{if(d&&d.t==='w'&&d.w&&typeof d.w==='object'){NET.world=d.w;if(d.tag&&typeof d.tag==='object')setTag({on:!!d.tag.on,it:typeof d.tag.it==='string'?d.tag.it:null})}});
   c.on('close',()=>{if(g!==NET.gen)return;netStatus('host left, reconnecting...');netRetry(400+Math.random()*1600)})});
  pr.on('error',e=>{if(g!==NET.gen)return;if(e.type==='peer-unavailable'){netRetry(800+Math.random()*1500)}else{netStatus('error ('+e.type+'), retrying...');netRetry(3000+Math.random()*2000)}})}
-function myState(){return {x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos,m:MY.m,i:MY.i,tr:MY.tr,bo:bossNet(),bd:MY.bd||null,sw:SW.on?[+SW.ax.toFixed(1),+SW.ay.toFixed(1),+SW.az.toFixed(1)]:null,wp:WARP.a&&WARP.b?[WARP.a,WARP.b].flatMap(w=>[+w.x.toFixed(2),+w.y.toFixed(2),+w.z.toFixed(2),+w.ry.toFixed(3),w.f]):null,pp:poops.slice(-6).map(c=>[c.id,+c.x.toFixed(1),+c.z.toFixed(1),+c.s.toFixed(2)])}}
+function myState(){return {x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos,m:MY.m,i:MY.i,tr:MY.tr,bo:bossNet(),bd:MY.bd||null,sw:SW.on?(SW.ao?[+SW.ax.toFixed(1),+SW.ay.toFixed(1),+SW.az.toFixed(1)]:[+SW.rx.toFixed(1),+SW.ry.toFixed(1),+SW.rz.toFixed(1)]):null,wp:WARP.a&&WARP.b?[WARP.a,WARP.b].flatMap(w=>[+w.x.toFixed(2),+w.y.toFixed(2),+w.z.toFixed(2),+w.ry.toFixed(3),w.f]):null,pp:poops.slice(-6).map(c=>[c.id,+c.x.toFixed(1),+c.z.toFixed(1),+c.s.toFixed(2)])}}
 // poop snacking (cartoon gross-out humor): eat your own or a friend's poop for a tiny hunger gain and a stinky debuff
 const GAG=['*crunch* ...why did I do that?','Tastes like regret.','Hmm. Needs salt.','Ew. EW. ...again?','Chef said no.','I have made a terrible mistake.'];
 function nearPoop(r){let b=null,bd=r;for(const c of poops){const d=Math.hypot(c.x-dog.x,c.z-dog.z);if(d<bd){bd=d;b={own:1,c}}}for(const [id,o] of peers)if(o.pp)for(const [pid,c] of o.pp){if(c.gone)continue;const d=Math.hypot(c.x-dog.x,c.z-dog.z);if(d<bd){bd=d;b={own:0,c,id,pid,o}}}return b}
@@ -1019,28 +1019,35 @@ function setRope(m,x1,y1,z1,x2,y2,z2){ropeD.set(x2-x1,y2-y1,z2-z1);const l=ropeD
 function newRope(){const m=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1,6),ropeM);m.castShadow=true;scene.add(m);return m}
 function swingStart(){if(!started||SW.on||T<SW.cd||dog.state==='eat')return;if(ST.stam<3){toast('Too tired to swing. Rest or eat.');return}
  const fx=-Math.sin(yaw),fz=-Math.cos(yaw),base=Math.atan2(fx,fz),sz=Math.min(3,SZ());
- const gy=floorAt(dog.x,dog.z,dog.y),tX=dog.x+fx*18,tY=dog.y+26,tZ=dog.z+fz*18;let hit=null,bd=1e9;
+ let ax2=fx,az2=fz;{const vx=SW.fx,vz=SW.fz,v=Math.hypot(vx,vz);if(v>8){const k=Math.min(.6,(v-8)/30);ax2=fx*(1-k)+vx/v*k;az2=fz*(1-k)+vz/v*k;const m=Math.hypot(ax2,az2);ax2/=m;az2/=m}}
+ const gy=floorAt(dog.x,dog.z,dog.y),tX=dog.x+ax2*20,tY=dog.y+24,tZ=dog.z+az2*20;let hit=null,bd=1e9;
  for(const b of BOXES){const px=clamp(tX,b.x0,b.x1),py=clamp(tY,0,b.h-.5),pz=clamp(tZ,b.z0,b.z1);if(py<dog.y+7)continue;const dd=Math.hypot(px-dog.x,py-dog.y,pz-dog.z);if(dd>75||dd<4)continue;const sc=Math.hypot(px-tX,py-tY,pz-tZ);if(sc<bd){bd=sc;hit={x:px,y:py,z:pz}}}
  SW.ao=null;{const bc=bossAnchor(tX,tY,tZ);if(bc&&(!hit||bc.sc<bd)){hit=bc;SW.ao=bc.o;SW.al=bc.l}}
  if(!hit){toast(inCity(dog.x,dog.z)||CB.awake?'Nothing to latch onto there. Face a tall building.':'Nothing tall to latch onto. Leash swinging works in the city.');return}
- SW.ax=hit.x;SW.ay=hit.y;SW.az=hit.z;SW.on=true;SW.t=0;ST.stam-=3;
- SW.L=Math.max(5,Math.min(Math.hypot(dog.x-SW.ax,dog.y-SW.ay,dog.z-SW.az)*.95,SW.ay-gy-2.5));
+ SW.rx=hit.x;SW.ry=hit.y;SW.rz=hit.z;if(SW.ao){SW.ax=hit.x;SW.ay=hit.y;SW.az=hit.z}else{SW.ax=hit.x*.35+tX*.65;SW.az=hit.z*.35+tZ*.65;SW.ay=Math.min(hit.y,hit.y*.35+tY*.65)}SW.on=true;SW.t=0;ST.stam-=3;
+ const d0=Math.hypot(dog.x-SW.ax,dog.y-SW.ay,dog.z-SW.az);SW.L=Math.max(5,Math.min(d0,SW.ay-gy-2.5));SW.Lt=Math.max(5,SW.L*.9);
  const hs=Math.hypot(SW.fx,SW.fz);if(hs>4){SW.vx=SW.fx;SW.vz=SW.fz}else{SW.vx=fx*12;SW.vz=fz*12}SW.vy=dog.y>0?dog.vy:4;SW.fx=SW.fz=0;dog.vy=0;
  if(!SW.line)SW.line=newRope();SW.line.visible=true;tone(1100,500,.1,'square',.04);wv('jump',1);float(dog.x,dog.y+2.5*sz,dog.z,'*SNAP*','#ff8a7a')}
 function swingEnd(){if(!SW.on)return;SW.on=false;if(SW.line)SW.line.visible=false;SW.fx=SW.vx*1.12;SW.fz=SW.vz*1.12;dog.vy=Math.max(SW.vy,0)*.8+10;if(dog.y<=floorAt(dog.x,dog.z,dog.y))dog.y+=.05;SW.cd=T+.2;S.swings=(S.swings||0)+(SW.t>.4?1:0);tone(420,950,.14,'triangle',.06);if(SW.t>.4)float(dog.x,dog.y+3,dog.z,pick(['WHEEE!','YIPPEE!','AWOOO!','*flies*']),'#ffd23f')}
 function swingLand(){const sp=Math.hypot(SW.fx,SW.fz);SW.fx=SW.fz=0;if(sp>14){shake(.2);for(let i=0;i<8;i++)spawnP(dog.x,.3+dog.y,dog.z,'dust');tone(140,60,.15,'sine',.08)}}
+// swing assist: look ahead along the travel direction and quietly bend the path around buildings, keeping speed
+function swingAssist(vx,vz,dt){const sp=Math.hypot(vx,vz);if(sp<4)return[vx,vz];const h=Math.atan2(vx,vz),look=clamp(sp*.7,6,28),oy=dog.y+.8*Math.min(2,SZ());
+ const probe=a=>{const r=rayBoxes(dog.x,oy,dog.z,Math.sin(a),0,Math.cos(a),look);return r?r.t:look};
+ const c=probe(h);if(c>=look)return[vx,vz];const L=Math.min(probe(h+.45),probe(h+.9)*1.2),R=Math.min(probe(h-.45),probe(h-.9)*1.2);
+ const urg=1-c/look,dir=L>R?1:L<R?-1:(Math.sin(h*7)>0?1:-1),turn=dir*urg*urg*3.2*dt,cs=Math.cos(turn),sn=Math.sin(turn);return[vx*cs+vz*sn,vz*cs-vx*sn]}
 function updSwing(dt){const sz=Math.min(3,SZ());
  if(SW.on&&SW.ao){const v=SW.al.clone();SW.ao.localToWorld(v);SW.ax=v.x;SW.ay=v.y;SW.az=v.z}
  if(SW.on){SW.t+=dt;SW.vy-=26*dt;const hs=Math.hypot(SW.vx,SW.vz);if(hs>.5&&hs<34){SW.vx+=SW.vx/hs*9*dt;SW.vz+=SW.vz/hs*9*dt}
   const turn=((keys.a||keys.arrowleft)?1:0)-((keys.d||keys.arrowright)?1:0);if(turn){const an=turn*1.8*dt,c=Math.cos(an),s2=Math.sin(an),vx=SW.vx;SW.vx=vx*c+SW.vz*s2;SW.vz=SW.vz*c-vx*s2}
-  if(keys.w||keys.arrowup)SW.L=Math.max(5,SW.L-7*dt);if(keys.s||keys.arrowdown)SW.L=Math.min(80,SW.L+7*dt);
+  if(keys.w||keys.arrowup)SW.Lt=Math.max(5,SW.Lt-9*dt);if(keys.s||keys.arrowdown)SW.Lt=Math.min(110,SW.Lt+9*dt);SW.L+=(SW.Lt-SW.L)*Math.min(1,dt*2.5);
+  [SW.vx,SW.vz]=swingAssist(SW.vx,SW.vz,dt);
   let nx=dog.x+SW.vx*dt,ny=dog.y+SW.vy*dt,nz=dog.z+SW.vz*dt;let dx=nx-SW.ax,dy=ny-SW.ay,dz=nz-SW.az;const d=Math.hypot(dx,dy,dz);
   if(d>SW.L){dx/=d;dy/=d;dz/=d;nx=SW.ax+dx*SW.L;ny=SW.ay+dy*SW.L;nz=SW.az+dz*SW.L;const vr=SW.vx*dx+SW.vy*dy+SW.vz*dz;if(vr>0){SW.vx-=vr*dx;SW.vy-=vr*dy;SW.vz-=vr*dz}}
   const fl=floorAt(nx,nz,ny);if(ny<fl){ny=fl;if(SW.vy<0)SW.vy=0;SW.vx*=1-2*dt;SW.vz*=1-2*dt}dog.y=ny;
-  const [rx,rz]=moveCollide(dog,nx,nz,.9*Math.min(2,SZ()),true);if(Math.hypot(rx-nx,rz-nz)>.02){SW.vx*=.4;SW.vz*=.4}dog.x=rx;dog.z=rz;
+  const [rx,rz]=moveCollide(dog,nx,nz,.9*Math.min(2,SZ()),true);{const px=rx-nx,pz=rz-nz,pl=Math.hypot(px,pz);if(pl>.02){const ux=px/pl,uz=pz/pl,vn=SW.vx*ux+SW.vz*uz;if(vn<0){SW.vx-=vn*ux*1.1;SW.vz-=vn*uz*1.1}}}dog.x=rx;dog.z=rz;
   if(Math.hypot(SW.vx,SW.vz)>1)dog.ry=Math.atan2(SW.vx,SW.vz);dog.anim+=dt*14;dog.lastMove=T;
-  setRope(SW.line,dog.x,dog.y+1.1*sz,dog.z,SW.ax,SW.ay,SW.az);if(SW.t>12)swingEnd()}
- else if(SW.fx||SW.fz){const [rx,rz]=moveCollide(dog,dog.x+SW.fx*dt,dog.z+SW.fz*dt,.9*Math.min(2,SZ()),true);if(Math.hypot(rx-dog.x-SW.fx*dt,rz-dog.z-SW.fz*dt)>.05){SW.fx*=.3;SW.fz*=.3}dog.x=rx;dog.z=rz;const k=1-(dog.y<=floorAt(dog.x,dog.z,dog.y)+.01&&dog.vy<=0?4:.25)*dt;SW.fx*=k;SW.fz*=k;if(Math.hypot(SW.fx,SW.fz)<.5)SW.fx=SW.fz=0}
+  setRope(SW.line,dog.x,dog.y+1.1*sz,dog.z,SW.ao?SW.ax:SW.rx,SW.ao?SW.ay:SW.ry,SW.ao?SW.az:SW.rz);if(SW.t>12)swingEnd()}
+ else if(SW.fx||SW.fz){if(dog.y>floorAt(dog.x,dog.z,dog.y)+.5)[SW.fx,SW.fz]=swingAssist(SW.fx,SW.fz,dt);const [rx,rz]=moveCollide(dog,dog.x+SW.fx*dt,dog.z+SW.fz*dt,.9*Math.min(2,SZ()),true);{const px=rx-dog.x-SW.fx*dt,pz=rz-dog.z-SW.fz*dt,pl=Math.hypot(px,pz);if(pl>.03){const ux=px/pl,uz=pz/pl,vn=SW.fx*ux+SW.fz*uz;if(vn<0){SW.fx-=vn*ux*1.1;SW.fz-=vn*uz*1.1}}}dog.x=rx;dog.z=rz;const k=1-(dog.y<=floorAt(dog.x,dog.z,dog.y)+.01&&dog.vy<=0?4:.25)*dt;SW.fx*=k;SW.fz*=k;if(Math.hypot(SW.fx,SW.fz)<.5)SW.fx=SW.fz=0}
  for(const o of peers.values()){if(o.sw&&o.m){if(!o.rope)o.rope=newRope();o.rope.visible=true;const s3=Math.min(3,FORMS[o.fm]?FORMS[o.fm].size:1);setRope(o.rope,o.x,(o.y||0)+1.1*s3,o.z,o.sw[0],o.sw[1],o.sw[2])}else if(o.rope)o.rope.visible=false}}
 {const b=$('swbtn');b.addEventListener('pointerdown',e=>{e.preventDefault();au();swingStart()});for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>swingEnd())}
 // ---------- controls: mouse look, menu, help, wheels ----------
@@ -1055,8 +1062,8 @@ function helpToggle(){const h=$('help');h.hidden=!h.hidden;if(!h.hidden&&locked(
 $('mnbtn').addEventListener('click',()=>{au();menuToggle()});$('hbtn').addEventListener('click',()=>{au();helpToggle()});$('mclose').addEventListener('click',()=>$('menu').hidden=true);$('hclose').addEventListener('click',()=>$('help').hidden=true);
 for(const id of['kbtn','tbtn','cheat'])$(id).addEventListener('click',()=>{$('menu').hidden=true});
 cv.addEventListener('click',()=>{if(started&&mlook&&finePtr&&!locked()&&$('cmd').hidden){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}});
-document.addEventListener('mousemove',e=>{if(!locked())return;if(WHEEL.open){WHEEL.mx+=e.movementX;WHEEL.my+=e.movementY;wheelHover();return}yaw-=e.movementX*.0024*sens;pitch=clamp(pitch+e.movementY*.0018*sens*(minv?-1:1),-.3,1.25)});
-document.addEventListener('pointerlockchange',()=>{$('xhair').hidden=!locked()});
+document.addEventListener('mousemove',e=>{if(!locked())return;if(WHEEL.open){WHEEL.mx+=e.movementX;WHEEL.my+=e.movementY;wheelHover();return}yaw-=e.movementX*.0024*sens;pitch=clamp(pitch+e.movementY*.0018*sens*(minv?-1:1),-1.25,1.35)});
+document.addEventListener('pointerlockchange',()=>{$('xhair').hidden=true});
 cv.addEventListener('mousedown',e=>{if(!locked()||!started)return;au();if(WARP.on&&e.button!==1){warpClick(null,e.button===2?'b':'a');return}if(e.button===0)bite();else if(e.button===2)act();else if(e.button===1)warpMode()});
 addEventListener('contextmenu',e=>{if(locked()||WARP.on)e.preventDefault()});
 const WHEEL={open:null,sel:-1,mx:0,my:0,items:[]};
@@ -1196,7 +1203,7 @@ function renderWarps(){const W=warpObjs();for(const w of W)w.g.userData.disc.mat
  for(const [s,rt] of done){const u=s.g.userData.disc.material.uniforms;u.tex.value=rt.texture;u.live.value=1;u.res.value.copy(PRT.res)}}
 
 // ---------- update ----------
-let camDist=13,T=0;
+let camDist=13,T=0;const CAM={};
 function moveCollide(o,nx,nz,r,cross){if(!cross)[nx,nz]=fenceBlock(o.x,o.z,nx,nz);for(const ob of OBS){const dx=nx-ob.x,dz=nz-ob.z,d=Math.hypot(dx,dz),m=ob.r+r;if(d<m&&d>0){nx=ob.x+dx/d*m;nz=ob.z+dz/d*m}}const oy=o.y||0;for(const c of BOSSC){if(oy>c.h-2)continue;const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>0){nx=c.x+dx/d*m;nz=c.z+dz/d*m}}for(const b of BOXES){if(b.alive===false||oy>b.h-.6||(b.y0&&oy+1.4<b.y0)||nx<b.x0-r||nx>b.x1+r||nz<b.z0-r||nz>b.z1+r)continue;const px=clamp(nx,b.x0,b.x1),pz=clamp(nz,b.z0,b.z1),dx=nx-px,dz=nz-pz,d=Math.hypot(dx,dz);if(d>0){if(d<r){nx=px+dx/d*r;nz=pz+dz/d*r}}else{const l=nx-b.x0,rr=b.x1-nx,t=nz-b.z0,bt=b.z1-nz,m=Math.min(l,rr,t,bt);if(m===l)nx=b.x0-r;else if(m===rr)nx=b.x1+r;else if(m===t)nz=b.z0-r;else nz=b.z1+r}}return[clamp(nx,-BX+1.5,BX-1.5),clamp(nz,-BZS+1.5,BZ-1.5)]}
 function upd(dt){
  T+=dt;dog.barkT=(dog.barkT||0)-dt;
@@ -1289,9 +1296,10 @@ function labels(){for(const p of people){const pos=p.g.position;const s=proj(pos
  for(const d of npcs){if(!d.el)continue;const s=proj(d.x,2.6,d.z);const q=Math.hypot(d.x-dog.x,d.z-dog.z);if(!s||q>25){d.el.style.display='none';continue}d.el.style.display='';d.el.style.left=s[0]+'px';d.el.style.top=s[1]+'px';const t=d.n+' '+'♥'.repeat(d.love)+'♡'.repeat(3-d.love);if(d.el.textContent!==t){d.el.textContent=t;d.el.style.cssText+=';font-weight:800;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.6)'}}
  for(const o of peers.values()){if(!o.m){o.el.style.display='none';continue}const s=proj(o.x,o.y+(o.fm===CF?FORMS[CF].size*o.gr*3.2:o.fm===WF?8.5:3*FORMS[o.fm].size+.6),o.z);if(!s){o.el.style.display='none';continue}o.el.style.display='';o.el.style.left=s[0]+'px';o.el.style.top=s[1]+'px';const t=(NET.tag.on&&NET.tag.it===[...peers].find(e=>e[1]===o)[0]?'🔴 IT · ':'')+o.name+' · '+FORMS[o.fm].n;if(o.el.textContent!==t){o.el.textContent=t;o.el.style.cssText+=';font-weight:800;color:#ffd6ec;text-shadow:0 2px 3px rgba(0,0,0,.7)'}}
  for(const f of floats){const s=proj(f.p.x,f.p.y,f.p.z);if(!s){f.el.style.display='none';continue}f.el.style.display='';f.el.style.left=s[0]+'px';f.el.style.top=s[1]+'px';f.el.style.opacity=Math.min(1,f.t*2)}}
-function cam(dt){const sz=SZ();scene.fog.near=90+sz*5;scene.fog.far=380+sz*14;if(camera.far<2000){camera.far=2000;camera.updateProjectionMatrix()}const dist=camDist*Math.max(.8,sz>3?sz*.55:sz*.9);const tx=dog.x,ty=1.6*sz+dog.y,tz=dog.z;
- let cx=tx+Math.sin(yaw)*Math.cos(pitch)*dist,cy=ty+Math.sin(pitch)*dist,cz=tz+Math.cos(yaw)*Math.cos(pitch)*dist;cy=Math.max(cy,.4);{const ddx=cx-tx,ddy=cy-ty,ddz=cz-tz,dl=Math.hypot(ddx,ddy,ddz);const hb=rayBoxes(tx,ty,tz,ddx/dl,ddy/dl,ddz/dl,dl);if(hb){const f=Math.max(.15,(hb.t-.6)/dl);cx=tx+ddx*f;cy=ty+ddy*f;cz=tz+ddz*f}}
- camera.position.lerp(new THREE.Vector3(cx,cy,cz),Math.min(1,dt*8));camera.lookAt(tx,ty,tz);if(shakeA>0){shakeA=Math.max(0,shakeA-dt*1.6);const k=shakeA*Math.min(3,sz);camera.position.x+=rnd(-k,k);camera.position.y+=rnd(-k,k)*.6;camera.rotation.z+=rnd(-.02,.02)*shakeA*3}
+function cam(dt){const sz=SZ();scene.fog.near=90+sz*5;scene.fog.far=380+sz*14;if(camera.far<2000){camera.far=2000;camera.updateProjectionMatrix()}const dist=camDist*Math.max(.8,sz>3?sz*.55:sz*.9);const tx=dog.x,tz=dog.z,tyR=1.6*sz+dog.y;CAM.ty=CAM.ty===undefined||Math.abs(tyR-CAM.ty)>40?tyR:CAM.ty+(tyR-CAM.ty)*Math.min(1,dt*14);const ty=CAM.ty;
+ const cdx=Math.sin(yaw)*Math.cos(pitch),cdy=Math.sin(pitch),cdz=Math.cos(yaw)*Math.cos(pitch);let want=dist;
+ const hb=rayBoxes(tx,ty,tz,cdx,cdy,cdz,want);if(hb)want=Math.max(.7,hb.t-.7);CAM.d=CAM.d===undefined?want:CAM.d+(want-CAM.d)*Math.min(1,dt*(want<CAM.d?16:2.5));
+ camera.position.set(tx+cdx*CAM.d,Math.max(floorAt(tx,tz,dog.y)+.35,ty+cdy*CAM.d),tz+cdz*CAM.d);camera.lookAt(camera.position.x-cdx,camera.position.y-cdy,camera.position.z-cdz);if(shakeA>0){shakeA=Math.max(0,shakeA-dt*1.6);const k=shakeA*Math.min(3,sz);camera.position.x+=rnd(-k,k);camera.position.y+=rnd(-k,k)*.6;camera.rotation.z+=rnd(-.02,.02)*shakeA*3}
  const sb=Math.max(40,SZ()*8);if(sun.shadow.camera.right!==sb){Object.assign(sun.shadow.camera,{left:-sb,right:sb,top:sb,bottom:-sb,far:Math.max(160,sb*4)});sun.shadow.camera.updateProjectionMatrix()}sun.position.set(dog.x+55,45+sb,dog.z+35);sun.target.position.set(dog.x,0,dog.z)}
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started&&$('cmd').hidden)upd(dt);else if(started){T+=dt}if(!started||!$('cmd').hidden)updPeers(dt);animDog(dt);rollAnim();for(const p of people)if(!started)updPerson(p,0);cam(dt);GU.uC.value.set(dog.x,0,dog.z);GU.uT.value=T;sky.position.copy(camera.position);if(started)renderWarps();renderer.render(scene,camera);labels();requestAnimationFrame(loop)}
