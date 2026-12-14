@@ -16,6 +16,14 @@ Abilities (unlock by level): H Sprint (Lv2), N Sniff (Lv3), K Power Bite (Lv4), 
 
 Kennel (O): Golden Retriever, Beagle (Lv3), Greyhound (Lv5), Corgi (x5 hunt combo), Husky (Lv8), Rottweiler (Lv10), each with its own stats and perk.
 
+World: the park plus a river, beach and ocean, farm, forest, abandoned lot and the town. Each new area you find gives a bonus. Farm has pigs and chickens, the forest has deer and boars, the beach has crabs and gulls, the ruins have rats.
+
+Events: golden critters (x5 rewards), buried treasure (dig with E), the Big Boar boss (dodge its charge, bite it while it's dizzy), rain and heat waves. 12 golden bones are hidden around the map.
+
+Scoring: high score, 3 daily challenges, 14 achievements. L opens Trophies.
+
+Warp mode (Y): left-click the ground for a green warp, right-click for a purple one ([ and ] place them ahead of you). Walk into one to come out the other. Friends can use your warps.
+
 Multiplayer extras: X tag, 1-4 quick chat, E next to a friend (lick, butt sniff, cheek rub, play bow), Z zoomies, V flop.
 
 ## Play online

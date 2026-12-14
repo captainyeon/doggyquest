@@ -63,6 +63,9 @@ kbd{font:inherit;font-weight:700;background:#e3eef6;border-radius:6px;padding:0 
 #rageV{position:fixed;inset:0;pointer-events:none;background:radial-gradient(transparent 55%,rgba(255,40,40,.35));opacity:0;transition:opacity .4s}
 #klist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.kb{border:2px solid #e3eef6;border-radius:12px;padding:8px;font-size:13px;display:flex;flex-direction:column;gap:4px}.kb.on{border-color:var(--acc)}.kb.lock{opacity:.6}.kb button{min-height:32px;font-size:13px;background:#e3eef6}
 @media (pointer:coarse){#abar{bottom:auto;top:150px;left:12px;transform:none;flex-direction:column}#abar button{width:74px;min-height:44px}}
+#evb{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%) scale(.9);color:#fff;font-weight:800;padding:10px 22px;border-radius:16px;font-size:17px;text-align:center;max-width:92vw;opacity:0;transition:all .3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}#evb.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#bossbar{position:fixed;left:50%;top:150px;transform:translateX(-50%);width:min(420px,80vw);text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 3px rgba(0,0,0,.6)}#bossbar div{height:12px;border-radius:6px;background:rgba(0,0,0,.5);overflow:hidden;margin-top:3px}#bossbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e0452f,#ff9a3c)}#bossbar[hidden]{display:none}
+#troph h3{margin:10px 0 4px}.dc{padding:4px 8px;border-radius:8px;background:#f1f6fa;margin:3px 0}.dc.done{background:#dff5e8;color:#1f7a4a}.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.ach{border:2px solid #e3eef6;border-radius:10px;padding:6px;font-size:13px;opacity:.55;display:flex;flex-direction:column}.ach.got{opacity:1;border-color:#ffd23f;background:#fffbe6}
 #loading{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:800}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -73,12 +76,13 @@ kbd{font:inherit;font-weight:700;background:#e3eef6;border-radius:6px;padding:0 
  <div class="hp">Health<div class="bar"><i id="hpb" style="width:100%"></i></div><span id="hpv">100</span></div>
  <div class="sv"><div><span>Hunger</span><div class="bar"><i id="hgb" style="width:100%;background:#e8a33b"></i></div></div><div><span>Stamina</span><div class="bar"><i id="stb" style="width:100%;background:#3bb3e8"></i></div></div></div>
  <div class="chip lv">Lv <b id="lvl">1</b><div class="bar"><i id="xpb"></i></div><em id="cmb"></em></div>
- <div class="chip" id="players">Multiplayer</div><div class="chip">Licks <b id="licks">0</b></div><div class="chip">Score <b id="pts">0</b></div><div class="chip" id="formc">Dog</div>
+ <div class="chip" id="players">Multiplayer</div><div class="chip">Licks <b id="licks">0</b></div><div class="chip">Score <b id="pts">0</b> · Best <b id="best">0</b></div><div class="chip" id="area">Park</div><div class="chip" id="warpchip" hidden style="background:#a35bff;color:#fff">Warp mode</div><div class="chip" id="formc">Dog</div>
  <div class="chaos"><div class="ct">Chaos <b id="chaos">0</b> <span id="rank">Good boy</span> <em id="combo"></em></div><div class="bar"><i id="chb"></i></div></div>
- <div class="right"><button id="music">Music on</button><button id="voice">Voice on</button><button id="kbtn">Kennel</button><button id="cheat">Cheats</button></div>
+ <div class="right"><button id="music">Music on</button><button id="voice">Voice on</button><button id="tbtn">Trophies</button><button id="wbtn">Warp</button><button id="kbtn">Kennel</button><button id="cheat">Cheats</button></div>
 </div>
-<div id="quests"><h3>Quests</h3><ul id="ql"></ul><div style="margin-top:4px;color:#4a5d75"><kbd>WASD</kbd> move · drag to look · <kbd>Shift</kbd> run · <kbd>E</kbd> lick · <kbd>Space</kbd> jump · <kbd>R</kbd> bite / hunt · <kbd>B</kbd> bark · <kbd>T</kbd> steal · <kbd>P</kbd> poop · <kbd>G</kbd> werewolf emote · <kbd>Z</kbd> zoomies · <kbd>V</kbd> flop · <kbd>H N K U</kbd> abilities · <kbd>O</kbd> kennel · <kbd>/</kbd> cheats</div><div style="margin-top:4px"><b>Stash:</b> <span id="inv">Nothing stolen yet. Press T next to someone.</span></div></div>
-<div id="toast"></div><div id="rageV"></div>
+<div id="quests"><h3>Quests</h3><ul id="ql"></ul><div style="margin-top:4px;color:#4a5d75"><kbd>WASD</kbd> move · drag to look · <kbd>Shift</kbd> run · <kbd>E</kbd> lick · <kbd>Space</kbd> jump · <kbd>R</kbd> bite / hunt · <kbd>B</kbd> bark · <kbd>T</kbd> steal · <kbd>P</kbd> poop · <kbd>G</kbd> werewolf emote · <kbd>Z</kbd> zoomies · <kbd>V</kbd> flop · <kbd>H N K U</kbd> abilities · <kbd>O</kbd> kennel · <kbd>L</kbd> trophies · <kbd>Y</kbd> warp mode · <kbd>/</kbd> cheats</div><div style="margin-top:4px"><b>Stash:</b> <span id="inv">Nothing stolen yet. Press T next to someone.</span></div></div>
+<div id="toast"></div><div id="evb"></div><div id="bossbar" hidden><b>THE BIG BOAR</b><div><i id="bossfill"></i></div></div>
+<div class="ov" id="trophy" hidden><div class="card" style="max-width:600px;max-height:86vh;overflow:auto"><h2>Trophies</h2><div id="troph"></div><button class="go" id="tclose" style="margin-top:10px">Close</button></div></div><div id="rageV"></div>
 <div id="abar"><button data-ab="boost"><b>H</b>Sprint<small></small><i></i></button><button data-ab="sniff"><b>N</b>Sniff<small></small><i></i></button><button data-ab="pbite"><b>K</b>Power Bite<small></small><i></i></button><button data-ab="bark"><b>B</b>Scare Bark<small></small><i></i></button><button data-ab="rage"><b>U</b>Rage<small></small><i></i></button></div>
 <div class="ov" id="kennel" hidden><div class="card" style="max-width:560px"><h2>Kennel</h2><p>Pick a breed. Each has its own stats and perk. Level up and hunt to unlock more. (Breeds show when you are in Dog form.)</p><div id="klist"></div><button class="go" id="kclose" style="margin-top:10px">Close</button></div></div><div id="lvlup"></div><div id="flash"></div>
 <form id="cmd" hidden><input type="text" id="cmdIn" autocomplete="off" spellcheck="false" aria-label="Cheat command"><div id="cmdOut"></div></form>
@@ -206,7 +210,7 @@ const GU={uC:{value:new THREE.Vector3()},uT:{value:0}};
   transformed.xz=vec2(ca*transformed.x-sa*transformed.z,sa*transformed.x+ca*transformed.z);transformed.y*=(.6+h*.8)*smoothstep(35.,20.,length(wp-uC.xz));
   float hide=0.;vec2 pd=(wp-vec2(55.,15.))/vec2(16.8,10.8);if(dot(pd,pd)<1.)hide=1.;
   if(abs(abs(wp.x)-40.)<2.3&&abs(wp.y)<72.)hide=1.;if(abs(abs(wp.y)-40.)<2.3&&abs(wp.x)<102.)hide=1.;if(abs(wp.x)<2.8&&abs(wp.y)>78.)hide=1.;if(abs(wp.y)<2.8&&abs(wp.x)>108.)hide=1.;if(abs(wp.y+140.)<3.4)hide=1.;if(wp.y<-148.)hide=1.;
-  if(abs(wp.x+70.)<15.&&abs(wp.y+68.)<8.)hide=1.;
+  if(abs(wp.x+70.)<15.&&abs(wp.y+68.)<8.)hide=1.;if(wp.y>148.)hide=1.;if(abs(wp.x-126.)<6.&&wp.y>-101.)hide=1.;if(wp.x>-224.&&wp.x<-152.&&wp.y>22.&&wp.y>0.&&wp.y<82.)hide=1.;if(abs(wp.x+200.)<12.&&abs(wp.y+30.)<9.)hide=1.;
   float sw=sin(uT*1.6+wp.x*.35+wp.y*.27)*.14+sin(uT*3.3+wp.x*1.7)*.03;transformed.x+=sw*transformed.y;transformed.z+=sw*.5*transformed.y;
   transformed*=1.-hide;transformed.xz+=wp-bs;`);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal=normalize(vNormal);')};
  const N=42000,gm=new THREE.InstancedMesh(geo,mat,N),m4=new THREE.Matrix4();for(let i=0;i<N;i++){m4.makeTranslation(rnd(-35,35),0,rnd(-35,35));gm.setMatrixAt(i,m4)}
@@ -417,7 +421,7 @@ $('music').addEventListener('click',()=>{musicOn=!musicOn;$('music').textContent
 // ---------- input ----------
 const keys={};let yaw=Math.PI,pitch=.32,drag=null,joy=null,runHeld=false;
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='/'&&started){e.preventDefault();openCmd();return}if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
- if(!keys[k]&&started){au();if(k==='e'||k==='enter')act();if(k==='x')tagToggle();if(k==='h')useAb('boost');if(k==='n')useAb('sniff');if(k==='k')useAb('pbite');if(k==='u')useAb('rage');if(k==='o')kennel();if(k==='z')zoomies();if(k==='v')flop();if('1234'.includes(k)&&k.length===1)quick(+k-1);if(k===' '||k==='c')jump();if(k==='r'||k==='f')bite();if(k==='b'||k==='q')bark();if(k==='t')steal();if(k==='p')poop();if(k==='c'||k==='j')jump();if(k==='g')emote()}keys[k]=true;if(CODEK[e.code])keys[CODEK[e.code]]=true});
+ if(!keys[k]&&started){au();if(k==='e'||k==='enter')act();if(k==='x')tagToggle();if(k==='h')useAb('boost');if(k==='n')useAb('sniff');if(k==='k')useAb('pbite');if(k==='u')useAb('rage');if(k==='o')kennel();if(k==='l')trophies();if(k==='y')warpMode();if(k==='['&&WARP.on)warpAhead('a');if(k===']'&&WARP.on)warpAhead('b');if(k==='z')zoomies();if(k==='v')flop();if('1234'.includes(k)&&k.length===1)quick(+k-1);if(k===' '||k==='c')jump();if(k==='r'||k==='f')bite();if(k==='b'||k==='q')bark();if(k==='t')steal();if(k==='p')poop();if(k==='c'||k==='j')jump();if(k==='g')emote()}keys[k]=true;if(CODEK[e.code])keys[CODEK[e.code]]=true});
 const CODEK={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ShiftLeft:'shift',ShiftRight:'shift',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright'};
 const clearKeys=()=>{for(const k in keys)keys[k]=false};
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(CODEK[e.code])keys[CODEK[e.code]]=false;if(e.key==='Shift')keys.shift=false},true);
@@ -449,7 +453,7 @@ function nearPerson(r){let b=null,bd=r;for(const p of people){const d=d2(pp(p),d
 function say(p,s){p.say=s;p.sayT=2.4}
 function heal(n){S.health=Math.min(S.hmax||100,S.health+n);if(typeof ST!=='undefined')ST.hunger=Math.min(100,ST.hunger+n*.5)}
 let tongues=[];
-function act(){if(!started||dog.state!=='idle'&&dog.state!=='walk')return;
+function act(){if(!started||dog.state!=='idle'&&dog.state!=='walk')return;if(digTreasure())return;
  if(FM().heads===3)return cerbLick();
  if(Math.hypot(dog.x-BOWL.x,dog.z-BOWL.z)<REACH(2.5)){if(!BOWL.full)return toast('Bowl is empty. Your human refills it soon.');wv('eat');busy('eat',1.6,()=>{heal(35);BOWL.full=false;bowlFill.visible=false;setTimeout(()=>{BOWL.full=true;bowlFill.visible=true},25000);toast('Yum! +35 health')});sfx.eat();return}
  const p=nearPerson(REACH(3));if(!p){const pf=nearPoop(REACH(2.2));if(pf)return eatPoop(pf);const fp=nearPeer(REACH(3.5));if(fp)return friendPlay(fp[0],fp[1]);const d=nearNpc(REACH(3));if(d)return playDog(d);busy('lick',.8,null);sfx.lick();return}lick(p)}
@@ -622,7 +626,7 @@ function netJoin(){netStop();const g=NET.gen,hid='lickquest3d-'+NET.code;let pr;
   c.on('open',()=>{if(g===NET.gen)netStatus('online')});c.on('data',d=>{if(d&&d.t==='w'&&d.w&&typeof d.w==='object'){NET.world=d.w;if(d.tag&&typeof d.tag==='object')setTag({on:!!d.tag.on,it:typeof d.tag.it==='string'?d.tag.it:null})}});
   c.on('close',()=>{if(g!==NET.gen)return;netStatus('host left, reconnecting...');netRetry(400+Math.random()*1600)})});
  pr.on('error',e=>{if(g!==NET.gen)return;if(e.type==='peer-unavailable'){netRetry(800+Math.random()*1500)}else{netStatus('error ('+e.type+'), retrying...');netRetry(3000+Math.random()*2000)}})}
-function myState(){return {x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos,m:MY.m,i:MY.i,tr:MY.tr,pp:poops.slice(-6).map(c=>[c.id,+c.x.toFixed(1),+c.z.toFixed(1),+c.s.toFixed(2)])}}
+function myState(){return {x:+dog.x.toFixed(2),z:+dog.z.toFixed(2),y:+dog.y.toFixed(2),r:+dog.ry.toFixed(2),s:dog.state,fm:dog.form,g:+dog.grow.toFixed(2),n:dog.name,bk:myBark,em:dog.emote?dog.emote.k:null,c:S.chaos,m:MY.m,i:MY.i,tr:MY.tr,wp:WARP.a&&WARP.b?[+WARP.a.x.toFixed(1),+WARP.a.z.toFixed(1),+WARP.a.ry.toFixed(2),+WARP.b.x.toFixed(1),+WARP.b.z.toFixed(1),+WARP.b.ry.toFixed(2)]:null,pp:poops.slice(-6).map(c=>[c.id,+c.x.toFixed(1),+c.z.toFixed(1),+c.s.toFixed(2)])}}
 // poop snacking (cartoon gross-out humor): eat your own or a friend's poop for a tiny hunger gain and a stinky debuff
 const GAG=['*crunch* ...why did I do that?','Tastes like regret.','Hmm. Needs salt.','Ew. EW. ...again?','Chef said no.','I have made a terrible mistake.'];
 function nearPoop(r){let b=null,bd=r;for(const c of poops){const d=Math.hypot(c.x-dog.x,c.z-dog.z);if(d<bd){bd=d;b={own:1,c}}}for(const [id,o] of peers)if(o.pp)for(const [pid,c] of o.pp){if(c.gone)continue;const d=Math.hypot(c.x-dog.x,c.z-dog.z);if(d<bd){bd=d;b={own:0,c,id,pid,o}}}return b}
@@ -653,7 +657,7 @@ let boardT=0;function renderBoard(){const b=$('board');const on=NET.status==='on
  const rows=[[NET.myId,'You ('+dog.name+')',S.chaos]];for(const [id,o] of peers)rows.push([id,o.name,o.ch]);rows.sort((x,y)=>y[2]-x[2]);
  const ol=$('blist');ol.textContent='';for(const [id,n,c] of rows){const li=document.createElement('li');li.textContent=n+' · '+c+' chaos';if(id===NET.myId)li.className='me';if(NET.tag.on&&NET.tag.it===id)li.className+=' it';ol.appendChild(li)}
  $('bTag').textContent=NET.tag.on?'Stop tag':'Start tag';$('tagst').textContent=NET.tag.on?'· TAG ON':''}
-document.querySelectorAll('#board [data-q]').forEach(el=>el.addEventListener('click',()=>{au();quick(+el.dataset.q)}));document.querySelectorAll('#abar [data-ab]').forEach(el=>el.addEventListener('click',()=>{au();const k=el.dataset.ab;if(k==='bark')bark();else useAb(k)}));$('kbtn').addEventListener('click',()=>{au();kennel()});$('kclose').addEventListener('click',()=>{$('kennel').hidden=true});
+document.querySelectorAll('#board [data-q]').forEach(el=>el.addEventListener('click',()=>{au();quick(+el.dataset.q)}));document.querySelectorAll('#abar [data-ab]').forEach(el=>el.addEventListener('click',()=>{au();const k=el.dataset.ab;if(k==='bark')bark();else useAb(k)}));$('kbtn').addEventListener('click',()=>{au();kennel()});$('tbtn').addEventListener('click',()=>{au();trophies()});$('wbtn').addEventListener('click',()=>{au();warpMode()});$('tclose').addEventListener('click',()=>{$('trophy').hidden=true});$('kclose').addEventListener('click',()=>{$('kennel').hidden=true});
 $('bTag').addEventListener('click',()=>{au();tagToggle()});document.querySelectorAll('#board [data-f]').forEach(el=>el.addEventListener('click',()=>{au();friendBtn(el.dataset.f)}));$('bZoom').addEventListener('click',()=>{au();zoomies()});$('bFlop').addEventListener('click',()=>{au();flop()});
 function applyPeers(map){const seen=new Set();for(const id in map){const q=map[id];if(!q||typeof q.x!=='number'||typeof q.z!=='number')continue;if(seen.size>=16)break;seen.add(id);
   let o=peers.get(id);const fm=Number.isInteger(q.fm)?clamp(q.fm,0,4):0;
@@ -662,9 +666,10 @@ function applyPeers(map){const seen=new Set();for(const id in map){const q=map[i
   o.tx=clamp(+q.x,-BX,BX);o.tz=clamp(+q.z,-BZ,BZ);o.ty=clamp(+q.y||0,0,60);o.tr=+q.r||0;o.st=String(q.s||'idle').slice(0,10);o.gr=clamp(+q.g||1,1,3);o.name=String(q.n||'Friend').slice(0,14);o.em=q.em?String(q.em).slice(0,8):null;o.ch=+q.c||0;
   if(q.bk!==o.bk){if(o.bk!==undefined){float(o.x,3*FORMS[o.fm].size+1,o.z,FORMS[o.fm].howl?'AWOOO!':'Woof!')}o.bk=q.bk}
   const mn=q.m&&+q.m.n||0;if(o.mn===undefined)o.mn=mn;else if(mn!==o.mn){o.mn=mn;const tx=QUICK[q.m.k|0];if(tx)float(o.x,3*Math.min(4,FORMS[o.fm].size)+2.5,o.z,o.name+': '+tx,'#bfe3ff')}
+  if(Array.isArray(q.wp)&&q.wp.length===6){const v=q.wp.map(Number);if(!o.wa){o.wa={g:makeWarp(warpCol.a)};o.wb={g:makeWarp(warpCol.b)}}for(const [w,i] of [[o.wa,0],[o.wb,3]]){w.x=clamp(v[i],-BX,BX);w.z=clamp(v[i+1],-BZ,BZ);w.ry=v[i+2]||0;w.g.position.set(w.x,0,w.z);w.g.rotation.y=w.ry}}else if(o.wa){scene.remove(o.wa.g,o.wb.g);o.wa=o.wb=null}
   if(!o.pp)o.pp=new Map();const pl=Array.isArray(q.pp)?q.pp.slice(0,8):[];const keep=new Set();for(const e of pl){if(!Array.isArray(e))continue;const pid=+e[0];keep.add(pid);if(!o.pp.has(pid)){const x=clamp(+e[1]||0,-BX,BX),z=clamp(+e[2]||0,-BZ,BZ),sc=clamp(+e[3]||1,.3,14);o.pp.set(pid,{x,z,g:makePoop(x,z,sc*.9)})}}for(const [pid,c] of o.pp)if(!keep.has(pid)){scene.remove(c.g);o.pp.delete(pid)}
   const inn=q.i&&+q.i.n||0;if(o.inn===undefined)o.inn=inn;else if(inn!==o.inn){o.inn=inn;if(q.i.to===NET.myId){const k=String(q.i.k);for(let j=0;j<8;j++)spawnP(dog.x,2,dog.z,'heart');if(k==='eatpoop'){const pid=+q.i.pid;const c=poops.find(c=>c.id===pid);if(c){scene.remove(c.g);poops.splice(poops.indexOf(c),1);if(c.cleaner)c.cleaner.cleaning=null}for(let j=0;j<6;j++)spawnP(o.x,1.5,o.z,'stink');toast(o.name+' ATE YOUR POOP. Gross. Legendary.');sfx.bad()}else{if(k==='rub'){o.rubT=1.6;dog.rubT=1.6}if(k==='lick')for(let j=0;j<10;j++)spawnP(dog.x,2.2,dog.z,'drop');toast(o.name+({lick:' licked your face! Slobbery.',sniff:' gave you a polite butt sniff. Hello to you too.',play:' wants to play!',rub:' gave you an extremely awkward cheek rub!'}[k]||' said hi!'))}heal(6);sfx.chime()}}}
- let ch=false;for(const [k,o] of [...peers])if(!seen.has(k)){if(o.pp)for(const c of o.pp.values())scene.remove(c.g);if(o.m)scene.remove(o.m.root);o.el.remove();peers.delete(k);ch=true}
+ let ch=false;for(const [k,o] of [...peers])if(!seen.has(k)){if(o.pp)for(const c of o.pp.values())scene.remove(c.g);if(o.wa)scene.remove(o.wa.g,o.wb.g);if(o.m)scene.remove(o.m.root);o.el.remove();peers.delete(k);ch=true}
  if(ch||peers.size!==NET._n){NET._n=peers.size;setPlayers()}if(T>boardT){boardT=T+.5;renderBoard()}}
 window.__NET=NET;window.__mp={quick,tagToggle,peers,MY,friendBtn,zoomies,flop};setPlayers();if(qs.get('room'))$('roomc').value=roomCode(qs.get('room'));
 function updPeers(dt){for(const o of peers.values()){if(!o.m)continue;const dx=o.tx-o.x,dz=o.tz-o.z,m=Math.hypot(dx,dz);if(m>60){o.x=o.tx;o.z=o.tz}else{o.x+=dx*Math.min(1,dt*10);o.z+=dz*Math.min(1,dt*10)}o.y+=(o.ty-o.y)*Math.min(1,dt*12);
@@ -680,10 +685,32 @@ const mini=$('mini'),mx=mini.getContext('2d');let miniT=0;
 function drawMini(dt){miniT-=dt;if(miniT>0)return;miniT=.2;const w=mini.width,h=mini.height,k=Math.min(w/(BX*2),h/(BZ*2)),X=x=>w/2+x*k,Z=z=>h/2+z*k;
  mx.clearRect(0,0,w,h);mx.fillStyle='rgba(60,95,45,.85)';mx.fillRect(X(-BX),Z(-BZ),BX*2*k,BZ*2*k);mx.fillStyle='rgba(120,160,80,.9)';mx.fillRect(X(-WX),Z(-WZ),WX*2*k,WZ*2*k);
  mx.strokeStyle='rgba(255,255,255,.8)';mx.lineWidth=1;mx.strokeRect(X(-WX),Z(-WZ),WX*2*k,WZ*2*k);mx.fillStyle='#3f7fb0';mx.beginPath();mx.ellipse(X(POND.x),Z(POND.z),POND.rx*k,POND.rz*k,0,0,7);mx.fill();
+ mx.fillStyle='rgba(35,70,35,.95)';mx.fillRect(X(140),Z(-95),(BX-140)*k,235*k);mx.fillStyle='rgba(150,120,70,.8)';mx.fillRect(X(-BX),Z(-95),(BX-140)*k,235*k);mx.fillStyle='#e6d3a0';mx.fillRect(X(-BX),Z(146),BX*2*k,(OCEANZ-146)*k);mx.fillStyle='#3f7fb0';mx.fillRect(X(-BX),Z(OCEANZ),BX*2*k,(BZ-OCEANZ)*k);mx.fillRect(X(RIVER.x-RIVER.w),Z(RIVER.z0),RIVER.w*2*k,(BZ-RIVER.z0)*k);mx.fillStyle='rgba(110,100,95,.9)';mx.fillRect(X(145),Z(-185),(BX-145)*k,80*k);
  mx.fillStyle='#c9bfae';mx.fillRect(X(-BX+10),Z(-170),(BX*2-20)*k,25*k);
  for(const p of people){mx.fillStyle=p.hate?'#ff7a6a':'#ffe6c0';mx.fillRect(X(p.g.position.x)-1,Z(p.g.position.z)-1,2,2)}
  for(const o of peers.values()){mx.fillStyle='#ff6fb0';mx.beginPath();mx.arc(X(o.x),Z(o.z),3.5,0,7);mx.fill()}
  mx.fillStyle='#fff';mx.save();mx.translate(X(dog.x),Z(dog.z));mx.rotate(-dog.ry+Math.PI);mx.beginPath();mx.moveTo(0,-5);mx.lineTo(3.5,4);mx.lineTo(-3.5,4);mx.fill();mx.restore()}
+
+// ---------- phase 3: new areas ----------
+const RIVER={x:126,w:5,z0:-100};const OCEANZ=186;
+const inWater=(x,z)=>inPond(x,z)||(Math.abs(x-RIVER.x)<RIVER.w&&z>RIVER.z0)||z>OCEANZ;
+{const wm=new THREE.MeshStandardMaterial({color:'#2f6f8f',roughness:.08,metalness:.3,transparent:true,opacity:.9});
+ const rv=mesh(new THREE.PlaneGeometry(RIVER.w*2,BZ-RIVER.z0+60),wm,RIVER.x,.07,(BZ+RIVER.z0)/2+30,false);rv.rotation.x=-Math.PI/2;scene.add(rv);
+ const oc=mesh(new THREE.PlaneGeometry(BX*2+400,240),wm,0,.06,OCEANZ+120,false);oc.rotation.x=-Math.PI/2;scene.add(oc);
+ slab(BX*2+40,44,0,OCEANZ-14,0,M('#e6d3a0',.95));// beach sand
+ for(let i=0;i<10;i++){const r=sph(rnd(1.2,2.6),M('#8a8478',.9),rnd(-BX+20,BX-20),.3,rnd(152,180));mul(r,1,.6,1);scene.add(r);OBS.push({x:r.position.x,z:r.position.z,r:r.scale.x*.9})}
+ for(let i=0;i<8;i++){const x=rnd(-BX+20,BX-20),z=rnd(150,175);const g=new THREE.Group();g.position.set(x,0,z);g.add(tcyl(.25,.35,7,FUR('#7a5a3a',.95),0,3.5,0));for(let k=0;k<6;k++){const l=mesh(new THREE.ConeGeometry(.8,4,4),FUR('#3f8a3a',.9),0,7,0);l.rotation.z=1.2;l.rotation.y=k;l.position.x=Math.cos(k)*1.5;l.position.z=Math.sin(k)*1.5;g.add(l)}scene.add(g);OBS.push({x,z,r:.6})}
+ // bridge-free river: swim or jump. Farm: barn + crop rows
+ const barn=new THREE.Group();barn.position.set(-200,0,-30);barn.add(mesh(new THREE.BoxGeometry(22,11,16),M('#9e3328',.8),0,5.5,0));const rf=mesh(new THREE.ConeGeometry(15,7,4),M('#5b4a42',.7),0,14.5,0);rf.rotation.y=Math.PI/4;rf.scale.set(1,1,.78);barn.add(rf);barn.add(mesh(new THREE.BoxGeometry(6,8,.3),M('#f2efe6'),0,4,8.1));scene.add(barn);OBS.push({x:-205,z:-30,r:9},{x:-195,z:-30,r:9});
+ for(let i=0;i<10;i++)slab(70,2.2,-188,24+i*6,0,M('#6b4f33',.95));for(let i=0;i<10;i++)for(let j=0;j<14;j++){const c=sph(.45,M('#7fb04a',.85),-220+j*5,.4,24+i*6);mul(c,1,1.4,1);scene.add(c)}
+ const silo=tcyl(4,4,16,M('#c9ced6',.5,.4),-225,8,-55);scene.add(silo);OBS.push({x:-225,z:-55,r:4.5});
+ // forest: dense dark trees
+ for(let i=0;i<70;i++){const x=rnd(140,BX-6),z=rnd(-95,135);if(Math.abs(x-RIVER.x)<9)continue;tree(x,z,rnd(1.1,1.9))}
+ // abandoned lot: ruined house, rusty car shells, junk
+ const rh=new THREE.Group();rh.position.set(195,0,-150);const wall=M('#8f8a82',.95);rh.add(mesh(new THREE.BoxGeometry(18,7,.6),wall,0,3.5,-6),mesh(new THREE.BoxGeometry(.6,5,12),wall,-9,2.5,0),mesh(new THREE.BoxGeometry(.6,3,12),wall,9,1.5,0),mesh(new THREE.BoxGeometry(8,4,.6),wall,-5,2,6));const beam=mesh(new THREE.BoxGeometry(14,.5,.5),M('#4a3a2e'),0,6.5,0);beam.rotation.z=.4;rh.add(beam);scene.add(rh);OBS.push({x:195,z:-156,r:4},{x:186,z:-150,r:2},{x:204,z:-150,r:2});
+ for(let i=0;i<4;i++){const c=new THREE.Group();c.position.set(160+i*18,0,-125-(i%2)*25);c.rotation.y=rnd(0,3);const rust=M(pick(['#7a4a2e','#5e5048','#6b3d2a']),.95);c.add(mesh(new THREE.BoxGeometry(4.2,1.4,2),rust,0,.9,0),mesh(new THREE.BoxGeometry(2.4,1,1.8),rust,-.2,2,0));c.rotation.z=i===2?1.3:0;scene.add(c);OBS.push({x:c.position.x,z:c.position.z,r:2.3})}}
+const AREAS=['Park','Town','Abandoned lot','Farm','Forest','River','Beach','Meadows'];
+function areaAt(x,z){if(inPark(x,z))return 'Park';if(z>145)return 'Beach';if(Math.abs(x-RIVER.x)<9&&z>RIVER.z0)return 'River';if(x>=145&&z<-105)return 'Abandoned lot';if(z<-105)return 'Town';if(x<-140)return 'Farm';if(x>140)return 'Forest';return 'Meadows'}
 
 // ---------- hunting, survival and leveling (phase 1) ----------
 // Prey: original low-poly critters. hp = bites needed at base damage. agg: fights back. hide: runs to a tree. zone: where it lives.
@@ -692,11 +719,17 @@ const PREY={
  rabbit:{n:'Rabbit',hp:2,sp:9,xp:12,food:14,pts:10,size:.55,col:'#d8cbb8',zone:'any',flee:16,hop:1},
  squirrel:{n:'Squirrel',hp:1,sp:8,xp:9,food:9,pts:8,size:.42,col:'#a4582e',zone:'park',flee:14,hide:1},
  duck:{n:'Duck',hp:2,sp:5,xp:14,food:15,pts:12,size:.55,col:'#5f7f4a',zone:'pond',flee:12,bird:1,beak:'#e3a12a'},
- chicken:{n:'Chicken',hp:2,sp:5.5,xp:14,food:16,pts:12,size:.6,col:'#f2efe6',zone:'out',flee:11,bird:1,beak:'#e3a12a'},
+ chicken:{n:'Chicken',hp:2,sp:5.5,xp:14,food:16,pts:12,size:.6,col:'#f2efe6',zone:'farm',flee:11,bird:1,beak:'#e3a12a'},
  goose:{n:'Angry goose',hp:4,sp:6.5,xp:28,food:22,pts:25,size:.85,col:'#e9e6df',zone:'pond',bird:1,beak:'#e07a1f',agg:1,dmg:6,aggro:12},
  raccoon:{n:'Raccoon',hp:5,sp:6,xp:34,food:26,pts:30,size:.8,col:'#77736e',zone:'town',agg:1,dmg:8,aggro:10,mask:1},
+ pig:{n:'Pig',hp:6,sp:4.6,xp:40,food:35,pts:35,size:1,col:'#f0a8a8',zone:'farm',flee:12,snout:1},
+ deer:{n:'Deer',hp:5,sp:11,xp:45,food:30,pts:40,size:1.25,col:'#a8743f',zone:'forest',flee:26,antler:1},
+ crab:{n:'Crab',hp:2,sp:4,xp:15,food:10,pts:12,size:.5,col:'#d0452f',zone:'beach',agg:1,dmg:3,aggro:6,crab:1},
+ gull:{n:'Seagull',hp:1,sp:7,xp:8,food:7,pts:8,size:.45,col:'#f4f4f0',zone:'beach',flee:14,bird:1,beak:'#e3c02a'},
+ rat:{n:'Rat',hp:2,sp:7,xp:12,food:8,pts:12,size:.4,col:'#6e6862',zone:'ruins',agg:1,dmg:4,aggro:9,chase:1},
+ boar:{n:'Big Boar',hp:40,sp:6,xp:300,food:60,pts:500,size:1.9,col:'#5a4030',zone:'forest',agg:1,dmg:15,aggro:40,boss:1,tusk:1},
  badger:{n:'Badger',hp:9,sp:6.8,xp:70,food:40,pts:60,size:1.05,col:'#4a4744',zone:'out',agg:1,dmg:12,aggro:16,stripe:1,chase:1}};
-const PREYPOP={mouse:7,rabbit:7,squirrel:6,duck:5,chicken:6,goose:3,raccoon:4,badger:2};
+const PREYPOP={mouse:6,rabbit:7,squirrel:6,duck:6,chicken:7,goose:3,raccoon:4,badger:2,pig:4,deer:5,crab:6,gull:5,rat:5};
 function makePreyModel(t){const d=PREY[t],g=new THREE.Group(),b=M(d.col,.85),dk=M('#2a2522',.4);const inner=new THREE.Group();g.add(inner);
  if(d.bird){const bd=sph(.5,b,0,.75,0);mul(bd,.8,.75,1.1);inner.add(bd);const nk=tcyl(.13,.18,.5,b,0,1.15,.35);nk.rotation.x=.4;inner.add(nk);const hd=sph(.2,b,0,1.42,.48);inner.add(hd);const bk=mesh(CONE,M(d.beak,.5),0,1.38,.72);bk.scale.set(.08,.22,.08);bk.rotation.x=Math.PI/2;inner.add(bk);
   for(const s of[-1,1]){inner.add(sph(.035,dk,s*.11,1.47,.62));const w=sph(.3,b,s*.36,.8,-.05);mul(w,.35,.6,1.1);inner.add(w);const l=tcyl(.03,.03,.5,M(d.beak,.5),s*.15,.25,0);inner.add(l)}
@@ -704,13 +737,15 @@ function makePreyModel(t){const d=PREY[t],g=new THREE.Group(),b=M(d.col,.85),dk=
  else{const bd=sph(.5,b,0,.55,0);mul(bd,.7,.6,1.15);inner.add(bd);const hd=sph(.3,b,0,.72,.58);inner.add(hd);const sn=sph(.15,b,0,.66,.82);mul(sn,.8,.7,1.2);inner.add(sn);inner.add(sph(.05,dk,0,.68,.98));
   for(const s of[-1,1]){inner.add(sph(.045,dk,s*.13,.8,.8));const e=sph(.12,b,s*.15,1.0,.5);mul(e,t==='rabbit'?.5:.8,t==='rabbit'?2.6:1,.4);if(t==='rabbit')e.position.y=1.25;inner.add(e);
    for(const z of[.3,-.3]){const l=tcyl(.07,.05,.35,b,s*.2,.18,z);inner.add(l)}}
+  if(d.snout){const sn2=tcyl(.12,.12,.08,M('#e88a8a',.7),0,.66,.98);sn2.rotation.x=Math.PI/2;inner.add(sn2)}if(d.antler)for(const s2 of[-1,1]){const a=mesh(CONE,M('#5a4630',.8),s2*.14,1.35,.48);a.scale.set(.05,.5,.05);a.rotation.z=-s2*.4;inner.add(a);const a2=mesh(CONE,M('#5a4630',.8),s2*.28,1.45,.5);a2.scale.set(.04,.3,.04);a2.rotation.z=-s2*1.1;inner.add(a2)}
+  if(d.tusk)for(const s2 of[-1,1]){const tk=mesh(CONE,M('#f2ead8',.4),s2*.12,.6,.95);tk.scale.set(.04,.22,.04);tk.rotation.x=-.6;inner.add(tk)}if(d.crab){inner.scale.set(1.4,.6,.9);for(const s2 of[-1,1]){const cl=sph(.18,b,s2*.45,.5,.6);mul(cl,1.2,.7,1);inner.add(cl)}}
   if(d.mask){const m=sph(.2,dk,0,.78,.72);mul(m,1.5,.45,.6);inner.add(m)}if(d.stripe){const st=sph(.14,M('#f2efe6',.8),0,.92,.55);mul(st,.6,.4,2.2);inner.add(st)}
   const tl=t==='squirrel'?sph(.32,b,0,.95,-.55):t==='raccoon'?tcyl(.12,.08,.7,M('#5a5652',.8),0,.6,-.75):sph(.12,b,0,.55,-.58);if(t==='squirrel')mul(tl,.6,1.3,.7);if(t==='raccoon')tl.rotation.x=1.2;inner.add(tl)}
  g.scale.setScalar(d.size);scene.add(g);return {g,inner}}
 const prey=[];
 function zoneSpot(z){for(let i=0;i<30;i++){let x,y;if(z==='pond'){const a=rnd(0,7);x=POND.x+Math.cos(a)*(POND.rx+rnd(1,7));y=POND.z+Math.sin(a)*(POND.rz+rnd(1,6))}
-  else if(z==='park'){x=rnd(-WX+6,WX-6);y=rnd(-WZ+6,WZ-6)}else if(z==='town'){x=rnd(-BX+12,BX-12);y=rnd(-135,-112)}else if(z==='out'){x=rnd(-BX+10,BX-10);y=rnd(-100,BZ-10);if(inPark(x,y))continue}else{x=rnd(-BX+10,BX-10);y=rnd(-110,BZ-10)}
-  if(inPond(x,y)&&z!=='pond')continue;if(started&&Math.hypot(x-dog.x,y-dog.z)<30)continue;return[x,y]}return[rnd(-50,50),rnd(30,60)]}
+  else if(z==='park'){x=rnd(-WX+6,WX-6);y=rnd(-WZ+6,WZ-6)}else if(z==='farm'){x=rnd(-232,-145);y=rnd(-90,130)}else if(z==='forest'){x=rnd(145,232);y=rnd(-90,130)}else if(z==='beach'){x=rnd(-BX+10,BX-10);y=rnd(150,183)}else if(z==='ruins'){x=rnd(150,232);y=rnd(-180,-112)}else if(z==='town'){x=rnd(-BX+12,BX-12);y=rnd(-135,-112)}else if(z==='out'){x=rnd(-BX+10,BX-10);y=rnd(-100,BZ-10);if(inPark(x,y))continue}else{x=rnd(-BX+10,BX-10);y=rnd(-110,BZ-10)}
+  if(inWater(x,y)&&z!=='pond')continue;if(started&&Math.hypot(x-dog.x,y-dog.z)<30)continue;return[x,y]}return[rnd(-50,50),rnd(30,60)]}
 function spawnPrey(t){const d=PREY[t],[x,z]=zoneSpot(d.zone),m=makePreyModel(t);m.g.position.set(x,0,z);const o={t,d,...m,x,z,ry:rnd(0,7),hp:d.hp,st:'wander',tx:x,tz:z,wait:rnd(0,3),anim:rnd(0,9),atkT:0,hideT:0,hurtT:0};prey.push(o);return o}
 for(const t in PREYPOP)for(let i=0;i<PREYPOP[t];i++)spawnPrey(t);
 // stats & survival
@@ -723,19 +758,20 @@ function levelUp(){ST.lvl++;const L=ST.lvl;recalcStats();for(const k in AB)if(AB
 let shakeA=0;function shake(a){shakeA=Math.max(shakeA,a)}
 function hurt(n,src){n=Math.round(n*BS().dmgIn);S.health=Math.max(0,S.health-n);shake(.35);float(dog.x,2.4*Math.min(3,SZ()),dog.z,'-'+n,'#ff5a5a');tone(220,110,.15,'sawtooth',.08);$('flash').style.opacity=.45;setTimeout(()=>$('flash').style.opacity=0,120);if(src&&!(dog.hurtTip>T)){dog.hurtTip=T+6;toast(src+' is attacking you! Bite back (R) or run.')}}
 function nearPrey(r){let b=null,bd=r;for(const p of prey){if(p.st==='dying'||p.st==='hidden')continue;const d=Math.hypot(p.x-dog.x,p.z-dog.z)-p.d.size*.6;if(d<bd){bd=d;b=p}}return b}
-function bitePrey(p){dog.ry=Math.atan2(p.x-dog.x,p.z-dog.z);const pb=abOn.pbite>T,rg=abOn.rage>T;if(pb){abOn.pbite=0;shake(.55);for(let i=0;i<10;i++)spawnP(p.x,1.2,p.z,'rage')}const big=SZ()>=2,dmg=big?99:ST.bite*(SZ()>1?1.3:1)*(rnd(.9,1.15))*(pb?3:1)*(rg?2:1);p.hp-=dmg;p.hurtT=.25;
+function bitePrey(p){dog.ry=Math.atan2(p.x-dog.x,p.z-dog.z);const pb=abOn.pbite>T,rg=abOn.rage>T;if(pb){abOn.pbite=0;shake(.55);for(let i=0;i<10;i++)spawnP(p.x,1.2,p.z,'rage')}const big=SZ()>=2;let dmg=(big?6:ST.bite*(SZ()>1?1.3:1))*(rnd(.9,1.15))*(pb?3:1)*(rg?2:1);if(big&&!p.d.boss)dmg=99;if(p.d.boss&&p.bst==='dizzy'){dmg*=2;float(p.x,4,p.z,'CRITICAL!','#ff5a5a')}p.hp-=dmg;p.hurtT=.25;
  float(p.x,1.6+p.d.size,p.z,big?'CRUNCH!':'-'+dmg.toFixed(1),'#ffd23f');for(let i=0;i<5;i++)spawnP(p.x,1,p.z,'star');shake(p.d.hp>=4?.3:.12);tone(140,60,.12,'square',.16);
  if(p.hp<=0)return killPrey(p);
- if(p.d.agg){p.st='attack';p.atkT=.6}else{p.st='flee';p.fleeT=4}}
+ if(p.d.boss)return;if(p.d.agg){p.st='attack';p.atkT=.6}else{p.st='flee';p.fleeT=4}}
 function killPrey(p){p.st='dying';p.dieT=.55;busy('eat',1.1,null);ST.kills++;
  const now=T;ST.combo=now<ST.comboT?Math.min(8,ST.combo+1):1;ST.comboT=now+6;ST.best=Math.max(ST.best,ST.combo);
- if(ST.combo===5)checkBreeds();const pts=p.d.pts*ST.combo;S.pts+=pts;ST.hunger=Math.min(100,ST.hunger+p.d.food);heal(Math.round(p.d.food*.6));gainXP(Math.round(p.d.xp*(1+(ST.combo-1)*.25)),p.x,p.z);
+ if(ST.combo===5)checkBreeds();const gm=p.gold?5:1;const pts=p.d.pts*ST.combo*gm;S.pts+=pts;S.huntBy[p.t]=(S.huntBy[p.t]||0)+1;dayProg('hunt:'+p.t,1);dayProg('combo',ST.combo);if(p.gold){S.goldK++;gainXP(p.d.xp*4,p.x,p.z);banner('GOLDEN CATCH! x5 rewards','linear-gradient(90deg,#d9a400,#ffe066)');dayProg('gold',1)}if(p.d.boss){S.bossK++;shake(.8);banner('YOU DEFEATED THE BIG BOAR!  +'+(p.d.pts)+'  +'+p.d.xp+' XP','linear-gradient(90deg,#8a1f1f,#e0452f)');chaos(60,'Boar slayer');dayProg('boss',1)}ST.hunger=Math.min(100,ST.hunger+p.d.food);heal(Math.round(p.d.food*.6));gainXP(Math.round(p.d.xp*(1+(ST.combo-1)*.25)),p.x,p.z);
  float(p.x,3.2,p.z,(ST.combo>1?'COMBO x'+ST.combo+'! ':'')+'+'+pts,ST.combo>1?'#ff9a3c':'#fff');
  setTimeout(()=>{sfx.eat();tone(120,50,.25,'sine',.14,.15)},250);if(p.d.hp>=4){shake(.5);chaos(10,'Took down a '+p.d.n.toLowerCase())}wv('eat');checkQ()}
 function updPrey(dt){const big=SZ()>=2;
  for(const p of prey){const d=p.d,dx=p.x-dog.x,dz=p.z-dog.z,dist=Math.hypot(dx,dz);p.hurtT-=dt;p.atkT-=dt;let sp=0,tx=p.tx,tz=p.tz;
   if(p.st==='dying'){p.dieT-=dt;const k=Math.max(0,p.dieT/.55);const mx=dog.x+Math.sin(dog.ry)*1.1*Math.min(4,SZ()),mz=dog.z+Math.cos(dog.ry)*1.1*Math.min(4,SZ());p.x+=(mx-p.x)*Math.min(1,dt*10);p.z+=(mz-p.z)*Math.min(1,dt*10);p.g.position.set(p.x,1.2*Math.min(4,SZ())*(1-k),p.z);p.g.scale.setScalar(d.size*k);p.g.rotation.x+=dt*12;
-   if(p.dieT<=0){scene.remove(p.g);p.dead=1;setTimeout(()=>spawnPrey(p.t),rnd(8000,16000))}continue}
+   if(p.dieT<=0){scene.remove(p.g);p.dead=1;if(!d.boss&&!p.gold)setTimeout(()=>spawnPrey(p.t),rnd(8000,16000))}continue}
+  if(d.boss&&p.st!=='dying'){updBoss(p,dt);continue}
   if(p.st==='hidden'){p.hideT-=dt;if(p.hideT<=0){p.st='wander';p.g.visible=true}continue}
   const fleeR=(d.flee||8)*(big?1.8:1)*(dog.sprint?1.3:1);
   if(d.agg&&!big&&p.hp>d.hp*.3){if(p.st!=='attack'&&dist<d.aggro&&(d.chase||p.hurtT>-3||dist<d.aggro*.5)){p.st='attack';if(p.sayT===undefined||p.sayT<T){p.sayT=T+5;float(p.x,1.8,p.z,d.n==='Angry goose'?'HONK!!':d.n==='Badger'?'GRRRR!':'HISSS!','#ff8a8a');tone(d.n==='Angry goose'?700:180,d.n==='Angry goose'?500:120,.2,'sawtooth',.07)}}
@@ -746,9 +782,9 @@ function updPrey(dt){const big=SZ()>=2;
     if(p.tree){tx=p.tree.x;tz=p.tree.z;sp=d.sp*1.1;if(Math.hypot(tx-p.x,tz-p.z)<p.tree.r+.8){p.st='hidden';p.hideT=rnd(4,7);p.g.visible=false;p.tree=null;float(p.x,3,p.z,'*hides*','#cfd6e0');continue}}}
    if(p.st==='flee'){p.fleeT-=dt;const k=1/(dist||1);tx=p.x+dx*k*10+(d.hop?Math.sin(T*3+p.anim)*4:0);tz=p.z+dz*k*10;sp=d.sp*(d.zone==='pond'&&inPond(p.x,p.z)?.7:1);if(p.fleeT<=0&&dist>fleeR)p.st='wander'}
    if(p.st==='wander'){if(p.wait>0)p.wait-=dt;else{sp=d.sp*.3;if(Math.hypot(p.tx-p.x,p.tz-p.z)<1){p.wait=rnd(1,4);const r=d.zone==='pond'?8:14;p.tx=clamp(p.x+rnd(-r,r),-BX+4,BX-4);p.tz=clamp(p.z+rnd(-r,r),-BZ+4,BZ-4);if(inPond(p.tx,p.tz)&&!d.bird){p.tx=p.x;p.tz=p.z}}}}}
-  if(sp>0){const ex=tx-p.x,ez=tz-p.z,m=Math.hypot(ex,ez)||1,st=Math.min(m,sp*dt);const ox=p.x,oz=p.z;[p.x,p.z]=moveCollide(p,p.x+ex/m*st,p.z+ez/m*st,.3*d.size);if(!d.bird&&inPond(p.x,p.z)){p.x=ox;p.z=oz}
+  if(sp>0){const ex=tx-p.x,ez=tz-p.z,m=Math.hypot(ex,ez)||1,st=Math.min(m,sp*dt);const ox=p.x,oz=p.z;[p.x,p.z]=moveCollide(p,p.x+ex/m*st,p.z+ez/m*st,.3*d.size);if(!d.bird&&inWater(p.x,p.z)){p.x=ox;p.z=oz}
    let dr=Math.atan2(ex,ez)-p.ry;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;p.ry+=dr*Math.min(1,dt*10);p.anim+=dt*sp*3}
-  const swim=d.bird&&inPond(p.x,p.z);p.g.position.set(p.x,swim?-.35*d.size:(d.hop&&sp>0?Math.abs(Math.sin(p.anim*.6))*.6:0),p.z);p.g.rotation.y=p.ry;
+  const swim=d.bird&&inWater(p.x,p.z);p.g.position.set(p.x,swim?-.35*d.size:(d.hop&&sp>0?Math.abs(Math.sin(p.anim*.6))*.6:0),p.z);p.g.rotation.y=p.ry;
   p.inner.rotation.z=p.hurtT>0?Math.sin(T*60)*.3:0;p.inner.position.z=p.lunge>0?(p.lunge-=dt,.5):0;p.inner.rotation.x=sp>0&&!d.hop?Math.sin(p.anim)*.08:0}
  for(let i=prey.length-1;i>=0;i--)if(prey[i].dead)prey.splice(i,1);
  // survival: hunger drains, empty hunger hurts; stamina regen
@@ -788,7 +824,8 @@ function useAb(k){if(!started)return false;const a=AB[k];if(ST.lvl<a.lvl){toast(
  if(k==='sniff')doSniff();return true}
 const sniffM=[];const beamGeo=new THREE.CylinderGeometry(.18,.18,26,8,1,true);const beamMat={ok:new THREE.MeshBasicMaterial({color:'#7dff9a',transparent:true,opacity:.45,depthWrite:false}),bad:new THREE.MeshBasicMaterial({color:'#ff5a5a',transparent:true,opacity:.5,depthWrite:false}),food:new THREE.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.5,depthWrite:false})};
 function doSniff(){for(const m of sniffM)scene.remove(m.b);sniffM.length=0;const R=70*BS().sniff;let n=0,near=null,nd=1e9;
- for(const p of prey){if(p.st==='dying')continue;const d=Math.hypot(p.x-dog.x,p.z-dog.z);if(d>R)continue;if(p.st==='hidden'){p.st='wander';p.g.visible=true}const b=new THREE.Mesh(beamGeo,p.d.agg?beamMat.bad:beamMat.ok);b.position.set(p.x,13,p.z);scene.add(b);sniffM.push({b,p});n++;if(d<nd){nd=d;near=p}}
+ for(const p of prey){if(p.st==='dying')continue;const d=Math.hypot(p.x-dog.x,p.z-dog.z);if(d>R)continue;if(p.st==='hidden'){p.st='wander';p.g.visible=true}const b=new THREE.Mesh(beamGeo,p.gold?beamMat.food:p.d.agg?beamMat.bad:beamMat.ok);b.position.set(p.x,13,p.z);scene.add(b);sniffM.push({b,p});n++;if(d<nd){nd=d;near=p}}
+ if(treasure){const b=new THREE.Mesh(beamGeo,beamMat.food);b.position.set(treasure.x,13,treasure.z);scene.add(b);sniffM.push({b,p:null});toast('Treasure is '+Math.round(Math.hypot(treasure.x-dog.x,treasure.z-dog.z))+'m away. Follow the gold beam!')}
  if(BOWL.full&&Math.hypot(BOWL.x-dog.x,BOWL.z-dog.z)<R*1.5){const b=new THREE.Mesh(beamGeo,beamMat.food);b.position.set(BOWL.x,13,BOWL.z);scene.add(b);sniffM.push({b,p:null})}
  tone(900,1300,.08,'sine',.06,0);tone(900,1300,.08,'sine',.06,.12);float(dog.x,2.8,dog.z,'*sniff sniff* '+n+' animals nearby','#7dff9a');if(near)toast('Closest: '+near.d.n+' ('+Math.round(nd)+'m). Green = prey, red = fights back, gold = food.')}
 function updAbilities(dt){if(abOn.sniff<T&&sniffM.length){for(const m of sniffM)scene.remove(m.b);sniffM.length=0}for(const m of sniffM)if(m.p){m.b.position.x=m.p.x;m.b.position.z=m.p.z;m.b.visible=!m.p.dead}
@@ -796,6 +833,68 @@ function updAbilities(dt){if(abOn.sniff<T&&sniffM.length){for(const m of sniffM)
  if(abOn.boost>T&&Math.random()<.3)spawnP(dog.x,.3,dog.z,'star');$('rageV').style.opacity=abOn.rage>T?1:0;
  for(const k in AB){const el=document.querySelector('#abar [data-ab="'+k+'"]');if(!el)continue;const a=AB[k],lock=ST.lvl<a.lvl,cd=Math.max(0,abCd[k]-T);el.classList.toggle('lock',lock);el.classList.toggle('act',abOn[k]>T);el.classList.toggle('low',!lock&&ST.stam<a.cost);
   el.querySelector('i').style.height=lock?'100%':(cd>0?(cd/(a.cd*(k==='sniff'?1/BS().sniff:1))*100):0)+'%';el.querySelector('small').textContent=lock?'Lv '+a.lvl:cd>0?Math.ceil(cd)+'s':a.cost+' sta'}}
+
+// ---------- phase 3: events, collectibles, scoring, achievements, warp portals ----------
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+S.best=LS.get('lq3d_best',0);S.alive=0;S.huntBy={};S.areas=new Set();S.bones=0;S.bossK=0;S.goldK=0;S.treasK=0;S.warps=0;
+function banner(t,col){const b=$('evb');b.textContent=t;b.style.background=col||'linear-gradient(90deg,#ff7a1f,#ffb13b)';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),3600)}
+// golden bones: hidden collectibles, some in secret spots
+const BONESPOT=[[-205,-44],[-232,120],[198,-156],[230,-180],[222,60],[175,128],[-230,182],[200,182],[126,-60],[-160,-170],[60,-178],[-95,-120]];
+const bones=BONESPOT.map(([x,z],i)=>{const g=new THREE.Group();const gm=M('#ffd23f',.25,.8,'#7a5a00');g.add(tcyl(.12,.12,1.1,gm,0,0,0));for(const y of[-.55,.55])for(const s2 of[-.12,.12])g.add(sph(.16,gm,s2,y,0));g.rotation.z=Math.PI/2;const h=new THREE.Group();h.add(g);h.position.set(x,1,z);scene.add(h);return {h,x,z,got:0}});
+const myBones=new Set(LS.get('lq3d_bones',[]));bones.forEach((b,i)=>{if(myBones.has(i)){b.got=1;b.h.visible=false}});S.bones=myBones.size;
+// events
+let evT=60,evOn=null,rainPts=null;const gold=M('#ffd23f',.25,.85,'#a07a00');
+function spawnGold(){const t=pick(['rabbit','squirrel','duck','pig']);const p=spawnPrey(t);p.gold=1;p.hp*=1.5;p.g.traverse(o=>{if(o.isMesh)o.material=gold});const a=areaAt(p.x,p.z);banner('A GOLDEN '+p.d.n.toUpperCase()+' appeared in the '+a+'!','linear-gradient(90deg,#d9a400,#ffe066)');return p}
+let treasure=null;function spawnTreasure(){const [x,z]=zoneSpot('out');const g=new THREE.Group();g.position.set(x,0,z);const m=sph(1.3,M('#7a5a3a',.95));mul(m,1,.35,1);g.add(m);scene.add(g);treasure={g,x,z};banner('You smell buried treasure somewhere in the '+areaAt(x,z)+'! Sniff (N) to find it, then dig with E.','linear-gradient(90deg,#6b4f2a,#c9963a)')}
+let boss=null;function spawnBoss(){boss=spawnPrey('boar');boss.bst='idle';boss.bT=2;$('bossbar').hidden=false;banner('THE BIG BOAR is rampaging in the Forest! Dodge its charge, then bite while it is dizzy.','linear-gradient(90deg,#8a1f1f,#e0452f)');tone(90,50,.8,'sawtooth',.12)}
+function startWeather(k){evOn={k,t:40};if(k==='rain'){banner('Rain shower! Animals hide and the park gets gloomy.','linear-gradient(90deg,#3d5a80,#6d8fb5)');const n=1400,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=rnd(-60,60);a[i*3+1]=rnd(0,40);a[i*3+2]=rnd(-60,60)}g.setAttribute('position',new THREE.BufferAttribute(a,3));rainPts=new THREE.Points(g,new THREE.PointsMaterial({color:'#b8d4ff',size:.18,transparent:true,opacity:.7}));scene.add(rainPts);sun.intensity=.7}
+ else{banner('Heat wave! Hunger drains twice as fast. Find water or food.','linear-gradient(90deg,#e0452f,#ffb13b)');sun.color.set('#ffb070')}}
+function endWeather(){if(!evOn)return;if(rainPts){scene.remove(rainPts);rainPts=null}sun.intensity=1.55;sun.color.set('#ffe0b2');banner(evOn.k==='rain'?'The rain stopped.':'The heat wave is over.','linear-gradient(90deg,#3bb36b,#8fe3a0)');evOn=null}
+function updEvents(dt){S.alive+=dt;evT-=dt;if(evT<=0){evT=rnd(50,80);const r=Math.random();if(r<.3)spawnGold();else if(r<.52&&!treasure)spawnTreasure();else if(r<.7&&!boss)spawnBoss();else if(!evOn)startWeather(Math.random()<.5?'rain':'heat');else spawnGold()}
+ if(evOn){evOn.t-=dt;if(evOn.k==='heat')ST.hunger=Math.max(0,ST.hunger-dt*.45);if(rainPts){rainPts.position.set(dog.x,0,dog.z);const a=rainPts.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=dt*30;if(a[i]<0)a[i]=40}rainPts.geometry.attributes.position.needsUpdate=true}if(evOn.t<=0)endWeather()}
+ if(treasure){treasure.g.rotation.y+=dt;if(Math.random()<.1)spawnP(treasure.x+rnd(-1,1),.8,treasure.z+rnd(-1,1),'star')}
+ for(let i=0;i<bones.length;i++){const b=bones[i];if(b.got)continue;b.h.rotation.y+=dt*2;b.h.position.y=1+Math.sin(T*2+i)*.25;if(Math.hypot(b.x-dog.x,b.z-dog.z)<2.2+Math.min(3,SZ())){b.got=1;b.h.visible=false;myBones.add(i);LS.set('lq3d_bones',[...myBones]);S.bones=myBones.size;S.pts+=150;gainXP(60,b.x,b.z);sfx.evo();for(let k=0;k<20;k++)spawnP(b.x,1,b.z,'star');banner('Golden bone found! '+S.bones+'/12  (+150)','linear-gradient(90deg,#d9a400,#ffe066)');dayProg('bones',1)}}
+ const a=areaAt(dog.x,dog.z);if(!S.areas.has(a)){S.areas.add(a);if(S.areas.size>1){S.pts+=100;gainXP(40,dog.x,dog.z);banner('Discovered: '+a+'  (+100)  '+S.areas.size+'/'+AREAS.length+' areas','linear-gradient(90deg,#2f9e8f,#5fd3b8)')}dayProg('areas',0)}
+ $('area').textContent=a;if(S.pts>S.best){S.best=S.pts;if(!(S._bs>T)){S._bs=T+3;LS.set('lq3d_best',S.best)}}$('best').textContent=S.best;
+ if(boss&&!boss.dead){$('bossfill').style.width=Math.max(0,boss.hp/40*100)+'%'}else if(boss&&boss.dead){boss=null;$('bossbar').hidden=true}
+ checkAch()}
+function digTreasure(){if(!treasure||Math.hypot(treasure.x-dog.x,treasure.z-dog.z)>3.5+Math.min(3,SZ()))return false;busy('eat',1.6,()=>{scene.remove(treasure.g);treasure=null;S.treasK++;const pts=pick([250,300,400]);S.pts+=pts;gainXP(120,dog.x,dog.z);ST.hunger=100;sfx.evo();shake(.3);for(let i=0;i<30;i++)spawnP(dog.x,1,dog.z,'star');banner('TREASURE! Old steak and shiny coins. +'+pts+', full hunger','linear-gradient(90deg,#6b4f2a,#c9963a)');dayProg('treasure',1)});tone(200,120,.2,'square',.05);float(dog.x,2.5,dog.z,'*dig dig dig*','#c9963a');return true}
+// Big Boar: wind-up, straight charge, then dizzy (takes double damage)
+function updBoss(p,dt){const d=p.d;p.bT-=dt;const dx=dog.x-p.x,dz=dog.z-p.z,dist=Math.hypot(dx,dz);let sp=0;
+ if(p.bst==='idle'){if(dist<d.aggro){p.ry=Math.atan2(dx,dz);if(p.bT<=0){p.bst='wind';p.bT=1.1;float(p.x,3.5,p.z,'!!','#ff5a5a');tone(120,80,.4,'sawtooth',.1)}}else{sp=d.sp*.4;p.ry+=dt*.3}}
+ else if(p.bst==='wind'){p.inner.rotation.z=Math.sin(T*40)*.08;if(Math.random()<.3)spawnP(p.x,.3,p.z,'stink');if(p.bT<=0){p.bst='charge';p.bT=1.5;p.cx=Math.sin(p.ry);p.cz=Math.cos(p.ry)}}
+ else if(p.bst==='charge'){const st=24*dt,ox=p.x,oz=p.z;[p.x,p.z]=moveCollide(p,p.x+p.cx*st,p.z+p.cz*st,1);if(Math.random()<.5)spawnP(p.x,.3,p.z,'star');
+  if(dist<2.4+Math.min(3,SZ())*.6&&!p.hitDog){p.hitDog=1;hurt(d.dmg,'The Big Boar');dog.vy=9;const k=6;[dog.x,dog.z]=moveCollide(dog,dog.x+p.cx*k,dog.z+p.cz*k,.9,true)}
+  const blocked=Math.hypot(p.x-ox,p.z-oz)<st*.5;if(p.bT<=0||blocked){p.bst='dizzy';p.bT=blocked?3.5:2.5;p.hitDog=0;float(p.x,3.5,p.z,blocked?'BONK! *dizzy*':'*dizzy*','#ffd23f');if(blocked)shake(.3)}}
+ else if(p.bst==='dizzy'){p.inner.rotation.z=Math.sin(T*8)*.25;if(Math.random()<.2)spawnP(p.x,3,p.z,'star');if(p.bT<=0){p.bst='idle';p.bT=1.2;p.inner.rotation.z=0}}
+ if(sp>0){[p.x,p.z]=moveCollide(p,p.x+Math.sin(p.ry)*sp*dt,p.z+Math.cos(p.ry)*sp*dt,1)}
+ p.g.position.set(p.x,0,p.z);p.g.rotation.y=p.ry;p.inner.position.z=0}
+// scoring: daily challenges + achievements (saved in this browser)
+const today=new Date().toISOString().slice(0,10);let seed=[...today].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const srnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+const DPOOL=[{k:'hunt:rabbit',t:'Hunt 5 rabbits',n:5},{k:'hunt:duck',t:'Hunt 3 ducks',n:3},{k:'hunt:deer',t:'Hunt 2 deer',n:2},{k:'hunt:crab',t:'Hunt 4 crabs',n:4},{k:'hunt:pig',t:'Hunt 2 pigs',n:2},{k:'hunt:any',t:'Hunt 20 animals',n:20},{k:'bones',t:'Find 2 golden bones',n:2},{k:'combo',t:'Get a x4 hunting combo',n:4},{k:'areas',t:'Visit 5 areas',n:5},{k:'boss',t:'Defeat the Big Boar',n:1},{k:'treasure',t:'Dig up a treasure',n:1},{k:'gold',t:'Catch a golden critter',n:1}];
+const DAILY=[];{const pool=[...DPOOL];for(let i=0;i<3;i++)DAILY.push(pool.splice(Math.floor(srnd()*pool.length),1)[0])}
+const dSave=LS.get('lq3d_daily_'+today,{});DAILY.forEach(d=>{d.p=dSave[d.k]||0});
+function dayProg(k,inc){let ch=0;for(const d of DAILY){if(d.p>=d.n)continue;let v=d.p;if(d.k===k)v=k==='areas'?S.areas.size:k==='combo'?Math.max(d.p,inc):d.p+inc;if(k.startsWith('hunt:')&&d.k==='hunt:any')v=d.p+1;if(v!==d.p){d.p=Math.min(d.n,v);ch=1;if(d.p>=d.n){gainXP(200,dog.x,dog.z);S.pts+=200;banner('Daily challenge done: '+d.t+'! +200','linear-gradient(90deg,#8f6cff,#ff7a9c)')}}}if(ch){const o={};DAILY.forEach(d=>o[d.k]=d.p);LS.set('lq3d_daily_'+today,o);renderTrophies()}}
+const ACH=[['first','First bite','Eat your first animal',()=>ST.kills>=1],['h25','Apex pup','Hunt 25 animals',()=>ST.kills>=25],['c5','Combo king','Get a x5 hunting combo',()=>ST.best>=5],['exp','Explorer','Discover all 8 areas',()=>S.areas.size>=8],['b6','Bone collector','Find 6 golden bones',()=>S.bones>=6],['b12','Bone hoarder','Find all 12 golden bones',()=>S.bones>=12],['gold','Shiny!','Catch a golden critter',()=>S.goldK>0],['tre','Treasure hound','Dig up a treasure',()=>S.treasK>0],['boss','Boar breaker','Defeat the Big Boar',()=>S.bossK>0],['l10','Top dog','Reach level 10',()=>ST.lvl>=10],['surv','Survivor','Stay alive 10 minutes without fainting',()=>S.alive>=600],['god','God of chaos','Reach the top chaos rank',()=>S.rank>=6],['warp','Wormhole pup','Travel through a warp portal',()=>S.warps>0],['poop','Why though','Eat poop',()=>S.poopEat>0]];
+const achGot=new Set(LS.get('lq3d_ach',[]));let achT=0;
+function checkAch(){if(T<achT)return;achT=T+1;for(const [id,n,t,f] of ACH)if(!achGot.has(id)&&f()){achGot.add(id);LS.set('lq3d_ach',[...achGot]);banner('Achievement unlocked: '+n+'!','linear-gradient(90deg,#13233a,#4a5d75)');sfx.chime();renderTrophies()}}
+function renderTrophies(){const el=$('troph');if(!el||$('trophy').hidden)return;el.textContent='';const h=(t)=>{const e=document.createElement('h3');e.textContent=t;el.appendChild(e)};
+ h('Daily challenges ('+today+')');for(const d of DAILY){const r=document.createElement('div');r.className='dc'+(d.p>=d.n?' done':'');r.textContent=(d.p>=d.n?'✓ ':'')+d.t+'  '+d.p+'/'+d.n;el.appendChild(r)}
+ h('Achievements '+achGot.size+'/'+ACH.length);const g=document.createElement('div');g.className='achg';for(const [id,n,t] of ACH){const a=document.createElement('div');a.className='ach'+(achGot.has(id)?' got':'');const b=document.createElement('b');b.textContent=n;const s2=document.createElement('span');s2.textContent=t;a.append(b,s2);g.appendChild(a)}el.appendChild(g);
+ h('Stats');const st=document.createElement('div');st.textContent='High score '+S.best+' · Golden bones '+S.bones+'/12 · Areas '+S.areas.size+'/8 · Best combo x'+ST.best+' · Alive '+Math.floor(S.alive/60)+'m '+Math.floor(S.alive%60)+'s';el.appendChild(st)}
+function trophies(){if(!started)return;const t=$('trophy');t.hidden=!t.hidden;renderTrophies()}
+// warp portals: place two linked portals, walk into one to pop out of the other. Friends can use yours.
+const WARP={on:false,a:null,b:null,cd:0};const warpCol={a:'#3bd16f',b:'#a35bff'};
+function makeWarp(c){const g=new THREE.Group();const ring=mesh(new THREE.TorusGeometry(1.6,.18,12,40),new THREE.MeshBasicMaterial({color:c}),0,1.8,0,false);g.add(ring);const disc=new THREE.Mesh(new THREE.CircleGeometry(1.45,32),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.45,side:THREE.DoubleSide}));disc.position.y=1.8;g.add(disc);g.userData={ring,disc};scene.add(g);return g}
+function placeWarp(which,x,z,ry){if(!started)return;if(Math.hypot(x-dog.x,z-dog.z)>90)return toast('Too far. Place warps within 90m.');if(inWater(x,z))return toast("Warps don't work on water.");let w=WARP[which];if(!w){w=WARP[which]={g:makeWarp(warpCol[which])}}w.x=x;w.z=z;w.ry=ry;w.g.position.set(x,0,z);w.g.rotation.y=ry;tone(which==='a'?500:700,which==='a'?900:1100,.15,'triangle',.07);for(let i=0;i<8;i++)spawnP(x,1.8,z,'star');S.wv=(S.wv||0)+1}
+function warpMode(){if(!started)return;WARP.on=!WARP.on;$('warpchip').hidden=!WARP.on;toast(WARP.on?'Warp mode ON: left-click the ground for the green warp, right-click for the purple one ([ and ] also work). Y to exit.':'Warp mode off.')}
+function warpAhead(which){const d=6*Math.max(1,Math.min(3,SZ()));placeWarp(which,dog.x+Math.sin(dog.ry)*d,dog.z+Math.cos(dog.ry)*d,dog.ry)}
+const ray=new THREE.Raycaster(),gp=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitV=new THREE.Vector3();
+function warpClick(e,which){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);if(ray.ray.intersectPlane(gp,hitV))placeWarp(which,hitV.x,hitV.z,Math.atan2(camera.position.x-hitV.x,camera.position.z-hitV.z))}
+let pdn=null;cv.addEventListener('pointerdown',e=>{pdn={x:e.clientX,y:e.clientY,t:performance.now(),b:e.button}});cv.addEventListener('pointerup',e=>{if(!WARP.on||!pdn)return;if(Math.hypot(e.clientX-pdn.x,e.clientY-pdn.y)<7&&performance.now()-pdn.t<350)warpClick(e,pdn.b===2?'b':'a');pdn=null});cv.addEventListener('contextmenu',e=>{if(WARP.on)e.preventDefault()});
+function allWarps(){const L=[];if(WARP.a&&WARP.b)L.push([WARP.a,WARP.b]);for(const o of peers.values())if(o.wa&&o.wb)L.push([o.wa,o.wb]);return L}
+function updWarps(dt){for(const k of['a','b'])if(WARP[k]){const u=WARP[k].g.userData;u.ring.rotation.z+=dt*2;u.disc.material.opacity=.35+Math.sin(T*4)*.12}
+ if(T<WARP.cd)return;for(const [a,b] of allWarps())for(const [p,q] of [[a,b],[b,a]]){if(Math.hypot(p.x-dog.x,p.z-dog.z)<1.7+Math.min(2,SZ())*.4&&dog.y<2.5){const out=3+Math.min(3,SZ());dog.x=q.x+Math.sin(q.ry)*out;dog.z=q.z+Math.cos(q.ry)*out;dog.ry=q.ry;WARP.cd=T+1.2;S.warps++;tone(300,1200,.25,'sine',.08);shake(.2);for(let i=0;i<15;i++)spawnP(dog.x,1.5,dog.z,'star');float(dog.x,3,dog.z,'*WOOSH*','#c9a6ff');return}}}
 
 // ---------- update ----------
 let camDist=13,T=0;
@@ -806,19 +905,19 @@ function upd(dt){
  if(joy){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,m=Math.hypot(dx,dy);if(m>8){ix=dx/Math.max(m,50);iz=-dy/Math.max(m,50)}far=m>90}
  const im=Math.hypot(ix,iz);if(im>1){ix/=im;iz/=im}
  const sprint=(keys.shift||runHeld||far)&&ST.stam>2;
- if(S.health<=0){S.health=60;S.pts=Math.max(0,S.pts-50);dog.x=DH.x;dog.z=DH.z+5;ST.hunger=Math.max(ST.hunger,50);toast(dog.name+' fainted! Hunt, lick people or eat to stay alive.')}
+ if(S.health<=0){S.health=60;S.pts=Math.max(0,S.pts-50);dog.x=DH.x;dog.z=DH.z+5;ST.hunger=Math.max(ST.hunger,50);S.alive=0;toast(dog.name+' fainted! Hunt, lick people or eat to stay alive.')}
  if(dog.state!=='idle'&&dog.state!=='walk'){dog.t-=dt;if(dog.t<=0){dog.state='idle';const f=dog.done;dog.done=null;f&&f()}}
  else{const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx;let mx=fx*iz+rx*ix,mz=fz*iz+rz*ix;const m=Math.hypot(mx,mz);
-  if(m>.05){mx/=m;mz/=m;let sp=(sprint?13:7)*FM().sp*ST.spd*Math.min(1,im||1);if(inPond(dog.x,dog.z))sp*=.55+ST.swim;if(abOn.boost>T)sp*=1.6;if(abOn.rage>T)sp*=1.35;
+  if(m>.05){mx/=m;mz/=m;let sp=(sprint?13:7)*FM().sp*ST.spd*Math.min(1,im||1);if(inWater(dog.x,dog.z))sp*=.55+ST.swim;if(abOn.boost>T)sp*=1.6;if(abOn.rage>T)sp*=1.35;
    const ox=dog.x,oz=dog.z;[dog.x,dog.z]=SZ()>5?[clamp(dog.x+mx*sp*dt,-BX+4,BX-4),clamp(dog.z+mz*sp*dt,-BZ+4,BZ-4)]:moveCollide(dog,dog.x+mx*sp*dt,dog.z+mz*sp*dt,.9*SZ(),dog.y>1.1||SZ()>=2);
    if(dog.y>.5&&fenceBlock(ox,oz,dog.x,dog.z)[0]!==dog.x||dog.y>.5&&fenceBlock(ox,oz,dog.x,dog.z)[1]!==dog.z){if(T-(dog.hopT||-9)>2.5){dog.hopT=T;S.jumps=(S.jumps||0)+1;chaos(5,'Parkour!');wv('fence');checkQ()}}
    const tr=Math.atan2(mx,mz);let dr=tr-dog.ry;while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;dog.ry+=dr*Math.min(1,dt*10);dog.anim+=dt*(sprint?16:11);dog.state='walk';dog.lastMove=T}
   else dog.state='idle'}
  if(dog.zoomT>0&&(dog.state==='idle'||dog.state==='walk')){dog.zoomT-=dt;dog.ry+=dt*6.5*dog.zoomDir;const zs=17*FM().sp;[dog.x,dog.z]=moveCollide(dog,dog.x+Math.sin(dog.ry)*zs*dt,dog.z+Math.cos(dog.ry)*zs*dt,.9*Math.min(2,SZ()),SZ()>=2);dog.anim+=dt*20;dog.state='walk';dog.lastMove=T;if(Math.random()<.3)spawnP(dog.x,.4,dog.z,'star')}
  dog.sprint=sprint&&dog.state==='walk';
- if(dog.form===WF){if(dog.sprint)wv('run',1);else if(dog.state==='walk')wv('walk',1);if(inPond(dog.x,dog.z))wv('swim',1);if(S.health<30)wv('hurt',1)}
+ if(dog.form===WF){if(dog.sprint)wv('run',1);else if(dog.state==='walk')wv('walk',1);if(inWater(dog.x,dog.z))wv('swim',1);if(S.health<30)wv('hurt',1)}
  if(dog.y>0||dog.vy>0){dog.vy-=34*dt;dog.y=Math.max(0,dog.y+dog.vy*dt*Math.sqrt(Math.max(1,SZ())));if(dog.y===0)dog.vy=0}
- updWorld(dt);updPrey(dt);updAbilities(dt);if(dog.stinkT>T){if(Math.random()<.25)spawnP(dog.x+rnd(-1,1),1.2*Math.min(3,SZ()),dog.z+rnd(-1,1),'stink');for(const p of people)if(!p.grabbed&&p.flee<=0&&d2(pp(p),dog)<9){p.flee=1.5;if(p.sayT<0)say(p,pick(['What is that SMELL?!','Ugh, poop breath!','Get that dog a toothbrush!']))}}updPeers(dt);drawMini(dt);
+ updWorld(dt);updPrey(dt);updAbilities(dt);updEvents(dt);updWarps(dt);if(dog.stinkT>T){if(Math.random()<.25)spawnP(dog.x+rnd(-1,1),1.2*Math.min(3,SZ()),dog.z+rnd(-1,1),'stink');for(const p of people)if(!p.grabbed&&p.flee<=0&&d2(pp(p),dog)<9){p.flee=1.5;if(p.sayT<0)say(p,pick(['What is that SMELL?!','Ugh, poop breath!','Get that dog a toothbrush!']))}}updPeers(dt);drawMini(dt);
  for(const p of people)updPerson(p,dt);updNpcs(dt);
  updTongues(dt);
  for(const q of parts){q.t-=dt;q.s.position.x+=q.vx*dt;q.s.position.y+=q.vy*dt;q.s.position.z+=q.vz*dt;if(q.g)q.vy-=9*dt;q.s.material.opacity=1;if(q.t<=0)scene.remove(q.s)}parts=parts.filter(q=>q.t>0);
@@ -850,7 +949,7 @@ function updPerson(p,dt){if(p.grabbed){p.sayT-=dt;const sw=Math.sin(T*25);p.legs
  pos.y=p.hop>0?Math.abs(Math.sin(p.hop*Math.PI*2))*.6:0;
  p.mouth.scale.set(.06,(p.hate||p.angry>0||p.flee>0?1.5:.5)*.04,.02);
 }
-function animDog(dt){const m=model,r=m.root;r.position.set(dog.x,(inPond(dog.x,dog.z)&&dog.y===0?-.6:0)+dog.y,dog.z);r.rotation.y=dog.ry;if(dog.form===CF)r.scale.setScalar(SZ());
+function animDog(dt){const m=model,r=m.root;r.position.set(dog.x,(inWater(dog.x,dog.z)&&dog.y===0?-.6:0)+dog.y,dog.z);r.rotation.y=dog.ry;if(dog.form===CF)r.scale.setScalar(SZ());
  const mv=dog.state==='walk',sw=mv?Math.sin(dog.anim):0;
  let pitchX=0,lift=0;
  m.g.rotation.x=0;m.g.position.set(0,0,0);
@@ -898,7 +997,7 @@ function cam(dt){const sz=SZ();scene.fog.near=90+sz*5;scene.fog.far=380+sz*14;if
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(started&&$('cmd').hidden)upd(dt);else if(started){T+=dt}if(!started||!$('cmd').hidden)updPeers(dt);animDog(dt);for(const p of people)if(!started)updPerson(p,0);cam(dt);GU.uC.value.set(dog.x,0,dog.z);GU.uT.value=T;sky.position.copy(camera.position);renderer.render(scene,camera);labels();requestAnimationFrame(loop)}
 camera.position.set(dog.x,8,dog.z+12);checkQ();requestAnimationFrame(loop);
-window.__h={prey,ST,bitePrey,levelUp,useAb,abOn,BREEDS,unlockedB,get breed(){return breed},kennel,checkBreeds};window.__g={dog,S,people,npcs,poops,setForm,act,steal,poop,jump,emote,chaos,playDog,eatPerson,cerbLick,get tongues(){return tongues}};
+window.__h={spawnGold,spawnBoss,spawnTreasure,startWeather,bones,WARP,placeWarp,warpMode,DAILY,achGot,get boss(){return boss},get treasure(){return treasure},prey,ST,bitePrey,levelUp,useAb,abOn,BREEDS,unlockedB,get breed(){return breed},kennel,checkBreeds};window.__g={dog,S,people,npcs,poops,setForm,act,steal,poop,jump,emote,chaos,playDog,eatPerson,cerbLick,get tongues(){return tongues}};
 }
 </script>
 </body></html>
