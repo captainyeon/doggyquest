@@ -12,6 +12,10 @@ Forms: Dog → Fox → Coyote → Cerberus → Werewolf (final). Chaos ranks evo
 
 Hunting: bite (R) mice, rabbits, squirrels, ducks, chickens, angry geese, raccoons and badgers. Big ones fight back. Eating fills hunger, heals, gives XP and chains into combos. Levels raise bite, speed, stamina, max health and swimming.
 
+Abilities (unlock by level): H Sprint (Lv2), N Sniff (Lv3), K Power Bite (Lv4), B Scare Bark (Lv5), U Rage (Lv7). They cost stamina and have cooldowns.
+
+Kennel (O): Golden Retriever, Beagle (Lv3), Greyhound (Lv5), Corgi (x5 hunt combo), Husky (Lv8), Rottweiler (Lv10), each with its own stats and perk.
+
 Multiplayer extras: X tag, 1-4 quick chat, E next to a friend (lick, butt sniff, cheek rub, play bow), Z zoomies, V flop.
 
 ## Play online
