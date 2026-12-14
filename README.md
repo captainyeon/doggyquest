@@ -6,7 +6,11 @@ Two browser dog games, made with Claude.
 - `3d/` – Lick Quest 3D (Three.js r128, bundled as `3d/three.min.js`). Serve the folder, e.g. `cd 3d && python3 -m http.server`, then open http://localhost:8000.
 
 ## 3D controls
-WASD move · drag to look · Shift run · Space jump · E lick · R bite · B bark · T steal · P poop · G werewolf emote · / cheats (/ggs Cerberus, /awoo Werewolf, /chaos, /heal)
+Click the game to grab the mouse for mouse look (Esc frees it). Press H in game for the full controls screen and Tab for the menu (kennel, trophies, mouse sensitivity, cheats).
+
+- Move: WASD, mouse to look, Space jump, Shift hold to run or tap to dodge roll, Q hold to leash swing
+- Fight and play: left click bite, right click or E lick and interact, F steal, 1-5 abilities
+- Wheels and modes: hold Z for the trick wheel (poop, zoomies, flop, bark, howl, tag), hold T for quick chat, X for warp mode
 
 Forms: Dog → Fox → Coyote → Cerberus → Werewolf (final). Chaos ranks evolve you.
 
@@ -24,7 +28,9 @@ Scoring: high score, 3 daily challenges, 14 achievements. L opens Trophies.
 
 Warp mode (Y): left-click a floor or wall for a green warp, right-click for a purple one ([ and ] stand them up ahead of you). You can see through each warp to the other side. Walk into a wall warp, or step onto a floor warp to pop out of the other one. Friends' warps get their own colors and work for everyone.
 
-Downtown: a block of tall buildings north of the park. Hold Q to shoot a leash onto a building and swing, W/S to reel in or out, A/D to steer, and let go to fling yourself. You can land on rooftops.
+Downtown: a block of tall buildings north of the park. Big City: a huge grid of towers and avenues south of town, with a canal and three bridges whose decks hang over land, so you can warp between the ground and the underside of a bridge for an endless fall. Skulkers and Thornbacks prowl the streets: watch for their wind-up, roll through the attack, then bite while they recover. Colossal Cerberus sleeps in the plaza in the south-east. Wake it, leash-swing onto it and bite the three glowing napes. It flattens any building it walks into; the city rebuilds later.
+
+Old: Hold Q to shoot a leash onto a building and swing, W/S to reel in or out, A/D to steer, and let go to fling yourself. You can land on rooftops.
 
 Multiplayer extras: X tag, 1-4 quick chat, E next to a friend (lick, butt sniff, cheek rub, play bow), Z zoomies, V flop.
 
