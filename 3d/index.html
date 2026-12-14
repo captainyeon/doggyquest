@@ -1025,7 +1025,7 @@ function swingStart(){if(!started||SW.on||T<SW.cd||dog.state==='eat')return;if(S
  SW.ao=null;{const bc=bossAnchor(tX,tY,tZ);if(bc&&(!hit||bc.sc<bd)){hit=bc;SW.ao=bc.o;SW.al=bc.l}}
  if(!hit){toast(inCity(dog.x,dog.z)||CB.awake?'Nothing to latch onto there. Face a tall building.':'Nothing tall to latch onto. Leash swinging works in the city.');return}
  SW.rx=hit.x;SW.ry=hit.y;SW.rz=hit.z;if(SW.ao){SW.ax=hit.x;SW.ay=hit.y;SW.az=hit.z}else{SW.ax=hit.x*.35+tX*.65;SW.az=hit.z*.35+tZ*.65;SW.ay=Math.min(hit.y,hit.y*.35+tY*.65)}SW.on=true;SW.t=0;ST.stam-=3;
- const d0=Math.hypot(dog.x-SW.ax,dog.y-SW.ay,dog.z-SW.az);SW.L=Math.max(5,Math.min(d0,SW.ay-gy-2.5));SW.Lt=Math.max(5,SW.L*.9);
+ const d0=Math.hypot(dog.x-SW.ax,dog.y-SW.ay,dog.z-SW.az);SW.L=Math.max(5,d0);SW.Lt=Math.max(5,Math.min(d0*.9,SW.ay-gy-2.5));
  const hs=Math.hypot(SW.fx,SW.fz);if(hs>4){SW.vx=SW.fx;SW.vz=SW.fz}else{SW.vx=fx*12;SW.vz=fz*12}SW.vy=dog.y>0?dog.vy:4;SW.fx=SW.fz=0;dog.vy=0;
  if(!SW.line)SW.line=newRope();SW.line.visible=true;tone(1100,500,.1,'square',.04);wv('jump',1);float(dog.x,dog.y+2.5*sz,dog.z,'*SNAP*','#ff8a7a')}
 function swingEnd(){if(!SW.on)return;SW.on=false;if(SW.line)SW.line.visible=false;SW.fx=SW.vx*1.12;SW.fz=SW.vz*1.12;dog.vy=Math.max(SW.vy,0)*.8+10;if(dog.y<=floorAt(dog.x,dog.z,dog.y))dog.y+=.05;SW.cd=T+.2;S.swings=(S.swings||0)+(SW.t>.4?1:0);tone(420,950,.14,'triangle',.06);if(SW.t>.4)float(dog.x,dog.y+3,dog.z,pick(['WHEEE!','YIPPEE!','AWOOO!','*flies*']),'#ffd23f')}
@@ -1061,8 +1061,8 @@ function menuToggle(){const m=$('menu');m.hidden=!m.hidden;if(!m.hidden&&locked(
 function helpToggle(){const h=$('help');h.hidden=!h.hidden;if(!h.hidden&&locked())document.exitPointerLock()}
 $('mnbtn').addEventListener('click',()=>{au();menuToggle()});$('hbtn').addEventListener('click',()=>{au();helpToggle()});$('mclose').addEventListener('click',()=>$('menu').hidden=true);$('hclose').addEventListener('click',()=>$('help').hidden=true);
 for(const id of['kbtn','tbtn','cheat'])$(id).addEventListener('click',()=>{$('menu').hidden=true});
-cv.addEventListener('click',()=>{if(started&&mlook&&finePtr&&!locked()&&$('cmd').hidden){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}});
-document.addEventListener('mousemove',e=>{if(!locked())return;if(WHEEL.open){WHEEL.mx+=e.movementX;WHEEL.my+=e.movementY;wheelHover();return}yaw-=e.movementX*.0024*sens;pitch=clamp(pitch+e.movementY*.0018*sens*(minv?-1:1),-1.25,1.35)});
+cv.addEventListener('click',()=>{if(started&&mlook&&finePtr&&!locked()&&$('cmd').hidden){try{const r=cv.requestPointerLock({unadjustedMovement:true});if(r&&r.catch)r.catch(()=>{try{const r2=cv.requestPointerLock();if(r2&&r2.catch)r2.catch(()=>{})}catch(_){}})}catch(_){try{cv.requestPointerLock()}catch(__){}}}});
+document.addEventListener('mousemove',e=>{if(!locked())return;if(Math.abs(e.movementX)>350||Math.abs(e.movementY)>220)return;if(WHEEL.open){WHEEL.mx+=e.movementX;WHEEL.my+=e.movementY;wheelHover();return}yaw-=e.movementX*.0024*sens;pitch=clamp(pitch+e.movementY*.0018*sens*(minv?-1:1),-1.25,1.35)});
 document.addEventListener('pointerlockchange',()=>{$('xhair').hidden=true});
 cv.addEventListener('mousedown',e=>{if(!locked()||!started)return;au();if(WARP.on&&e.button!==1){warpClick(null,e.button===2?'b':'a');return}if(e.button===0)bite();else if(e.button===2)act();else if(e.button===1)warpMode()});
 addEventListener('contextmenu',e=>{if(locked()||WARP.on)e.preventDefault()});
