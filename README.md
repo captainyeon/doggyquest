@@ -22,7 +22,9 @@ Events: golden critters (x5 rewards), buried treasure (dig with E), the Big Boar
 
 Scoring: high score, 3 daily challenges, 14 achievements. L opens Trophies.
 
-Warp mode (Y): left-click the ground for a green warp, right-click for a purple one ([ and ] place them ahead of you). Walk into one to come out the other. Friends can use your warps.
+Warp mode (Y): left-click a floor or wall for a green warp, right-click for a purple one ([ and ] stand them up ahead of you). You can see through each warp to the other side. Walk into a wall warp, or step onto a floor warp to pop out of the other one. Friends' warps get their own colors and work for everyone.
+
+Downtown: a block of tall buildings north of the park. Hold Q to shoot a leash onto a building and swing, W/S to reel in or out, A/D to steer, and let go to fling yourself. You can land on rooftops.
 
 Multiplayer extras: X tag, 1-4 quick chat, E next to a friend (lick, butt sniff, cheek rub, play bow), Z zoomies, V flop.
 
